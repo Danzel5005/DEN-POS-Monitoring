@@ -1,27 +1,28 @@
-import { supabase, usernameToEmail, emailToUsername, supabaseConfigured } from "./supabaseClient";
+import { supabase, loginIdentifierToEmail, emailToUsername, supabaseConfigured } from "./supabaseClient";
 
 // ── Auth Supabase (satu project, banyak user) ───────────────────────────────
-// User mendaftar sendiri di web-app. Supabase Auth menangani penyimpanan
-// password (hash) & sesi. Kita hanya memetakan username → email internal.
+// User mendaftar sendiri di web-app dengan EMAIL asli. Supabase Auth menangani
+// penyimpanan password (hash) & sesi. Akun lama berdomain internal tetap bisa
+// login lewat pemetaan di loginIdentifierToEmail.
 
 export const authService = {
   configured: supabaseConfigured,
 
-  /** Daftar akun baru: username + password (+ nama opsional). */
-  async signUp({ username, password, name }) {
+  /** Daftar akun baru: email + password (+ nama opsional). */
+  async signUp({ email, password, name }) {
     if (!supabase) return { ok: false, error: "Supabase belum dikonfigurasi." };
-    const uname = String(username || "").trim().toLowerCase();
-    if (!/^[a-z0-9._-]{3,30}$/.test(uname)) {
-      return { ok: false, error: "Username 3–30 karakter (huruf kecil, angka, . _ -)." };
+    const mail = String(email || "").trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(mail)) {
+      return { ok: false, error: "Masukkan email yang valid." };
     }
     if (String(password || "").length < 6) {
       return { ok: false, error: "Password minimal 6 karakter." };
     }
 
     const { data, error } = await supabase.auth.signUp({
-      email: usernameToEmail(uname),
+      email: mail,
       password,
-      options: { data: { username: uname, name: name || uname } },
+      options: { data: { username: emailToUsername(mail), name: name || emailToUsername(mail) } },
     });
     if (error) return { ok: false, error: error.message };
 
@@ -36,11 +37,11 @@ export const authService = {
     return { ok: true, user: normalizeUser(data.user), session: data.session };
   },
 
-  /** Masuk: username + password. */
-  async signIn({ username, password }) {
+  /** Masuk: email (atau username akun lama) + password. */
+  async signIn({ email, password }) {
     if (!supabase) return { ok: false, error: "Supabase belum dikonfigurasi." };
     const { data, error } = await supabase.auth.signInWithPassword({
-      email: usernameToEmail(username),
+      email: loginIdentifierToEmail(email),
       password,
     });
     if (error) return { ok: false, error: friendlyAuthError(error.message) };

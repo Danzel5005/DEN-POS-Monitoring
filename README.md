@@ -200,3 +200,19 @@ Requires ES modules support and localStorage for session management.
 ## License
 
 Proprietary software for DENPOS internal use only.
+
+## CSV Ekspor Format Desktop
+
+Di samping ekspor `.xlsx`, Riwayat dan Laporan menyediakan tombol **Download CSV (Desktop)** / **CSV … (Desktop)** yang menghasilkan file dengan **kolom, urutan, pemisah ribuan, dan baris ringkasan yang persis sama** dengan tombol "Unduh CSV" di aplikasi DEN POS desktop.
+
+Caranya: file `src/utils/report/csvbuild.js` adalah salinan langsung generator desktop (`src/utilities/csvbuild.js` beserta 5 modul murni yang diimpornya), dijalankan di browser dan diunduh lewat `src/utils/report/downloadCsv.js`. Tidak ada rumus yang ditulis ulang, sehingga kedua ekspor tidak bisa menyimpang.
+
+Tes yang menjaga kesetaraan:
+
+| Berkas | Isi |
+| --- | --- |
+| `src/utils/report/csvbuild.test.js` | 57 tes milik desktop, disalin apa adanya, dijalankan di web. |
+| `src/utils/report/parity.test.js` | Header, urutan kolom, penanda per hari, dan ringkasan identik. |
+| `src/services/desktopExport.test.js` | Format "Waktu Unduh" sama dengan `getNow()` desktop. |
+
+Batasan yang jujur: aplikasi desktop mengekspor **seluruh katalog menu** (termasuk yang belum terjual), sedangkan browser hanya menerima transaksi tersinkron. Untuk "CSV Per Item" web, katalog diturunkan dari item yang muncul di periode tersebut, jadi menu yang belum pernah terjual tidak muncul di file web.

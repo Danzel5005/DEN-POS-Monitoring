@@ -1,27 +1,39 @@
 // Helper murni endpoint rilis (dites di worker/release.test.js).
+//
+// Installer TIDAK disimpan di Cloudflare. R2 butuh aktivasi + billing dan
+// menggagalkan deploy bila bucket belum ada, jadi file .exe tetap di GitHub
+// Releases repo DEN POS production. Worker hanya memetakan rilis GitHub ke
+// bentuk manifest yang dibaca electron/update-check.cjs.
 
-export const MAX_UPLOAD_BYTES = 100 * 1024 * 1024;
+export const GITHUB_API = "https://api.github.com";
 
-// Satu objek: versi & catatan disimpan sebagai customMetadata objek .exe,
-// sehingga tidak ada manifest terpisah yang bisa tidak sinkron.
-export const EXE_KEY = "releases/den-pos-setup.exe";
-
-export function validVersion(value) {
-  return /^\d{1,4}\.\d{1,4}\.\d{1,4}$/.test(String(value ?? "").trim());
+// Nama aset installer berubah antar-rilis ("DEN POS Setup 1.5.2.exe" vs
+// "DEN.POS.Setup.1.5.0.exe"), jadi pencocokan dibuat longgar.
+export function pickInstallerAsset(assets = []) {
+  const exe = (Array.isArray(assets) ? assets : []).filter((a) => /\.exe$/i.test(a?.name || ""));
+  return exe.find((a) => /setup/i.test(a.name)) || exe[0] || null;
 }
 
-export function downloadFilename(version) {
-  return `DENPOS-Setup-${version}.exe`;
+// Draft dan prerelease tidak boleh diumumkan sebagai update.
+export function usableRelease(release) {
+  if (!release || release.draft || release.prerelease) return null;
+  return typeof release.tag_name === "string" ? release : null;
 }
 
-// Manifest dibaca electron/update-check.cjs: butuh version, notes, dan url.
-// URL menunjuk halaman rilis tersembunyi (wajib login admin), bukan file .exe.
-export function manifest({ version, notes, origin }) {
-  return { version, notes: notes || null, url: `${origin}/rilis` };
+export function tagToVersion(tag) {
+  return String(tag || "").trim().replace(/^v/i, "");
 }
 
-export function metadataOf(head) {
-  const meta = head?.customMetadata || {};
-  if (!validVersion(meta.version)) return null;
-  return { version: meta.version.trim(), notes: meta.notes || null, size: head.size, uploadedAt: head.uploaded };
+// Manifest untuk electron/update-check.cjs: version, notes, url. URL menunjuk
+// halaman rilis GitHub (publik), bukan file yang disimpan di Cloudflare.
+export function manifestFromRelease(release) {
+  const usable = usableRelease(release);
+  if (!usable) return null;
+  const asset = pickInstallerAsset(usable.assets);
+  return {
+    version: tagToVersion(usable.tag_name),
+    notes: typeof usable.name === "string" && usable.name.trim() ? usable.name.trim() : null,
+    url: usable.html_url,
+    asset: asset ? { name: asset.name, size: asset.size, url: asset.browser_download_url } : null,
+  };
 }

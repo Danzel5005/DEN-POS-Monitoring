@@ -122,7 +122,7 @@ export default function Dashboard({ user, onLogout }) {
                     <div className="absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-lg py-1 z-20" style={{ border: `1px solid ${BD}` }}>
                       <div className="px-4 py-2" style={{ borderBottom: `1px solid ${BD}` }}>
                         <p className="text-sm font-medium text-gray-900">{user?.name}</p>
-                        <p className="text-xs text-gray-500">@{user?.username}</p>
+                        <p className="text-xs text-gray-500">{user?.email?.endsWith("@pos.local") ? `@${user?.username}` : user?.email}</p>
                         <span className="inline-block mt-1 px-2 py-1 text-xs font-semibold rounded" style={{ backgroundColor: '#e8f5ee', color: G }}>
                           {role.toUpperCase()}
                         </span>

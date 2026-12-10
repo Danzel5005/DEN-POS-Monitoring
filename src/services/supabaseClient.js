@@ -32,16 +32,25 @@ export const supabase = supabaseConfigured
     })
   : null;
 
-// ── Konvensi username → email ───────────────────────────────────────────────
-// Supabase Auth memakai EMAIL. Supaya user cukup mengetik "admin" (bukan
-// "admin@simpan"), kita bikin email internal dari username. Domain ini TIDAK
-// perlu menerima surat — hanya penanda unik di dalam project.
+// ── Email login ──────────────────────────────────────────────────────────────
+// Akun baru memakai email asli/valid. Akun lama memakai email internal
+// "<username>@pos.local" dari konvensi sebelumnya; id itu tetap bisa dipakai
+// untuk login dan ditampilkan sebagai username agar tidak membingungkan.
 export const USERNAME_DOMAIN = "pos.local";
 
-export function usernameToEmail(username) {
-  return `${String(username || "").trim().toLowerCase()}@${USERNAME_DOMAIN}`;
+/** Input login: email asli diteruskan apa adanya, username lama dipetakan. */
+export function loginIdentifierToEmail(value) {
+  const trimmed = String(value || "").trim();
+  if (!trimmed) return "";
+  return trimmed.includes("@") ? trimmed.toLowerCase() : `${trimmed.toLowerCase()}@${USERNAME_DOMAIN}`;
 }
 
+/** Username tampilan: email asli memakai local-part, email internal hanya local-part. */
 export function emailToUsername(email) {
   return String(email || "").split("@")[0];
+}
+
+/** Label yang ditampilkan/diedit: akun internal ditandai agar jelas bukan email asli. */
+export function isLegacyInternalEmail(email) {
+  return String(email || "").toLowerCase().endsWith(`@${USERNAME_DOMAIN}`);
 }

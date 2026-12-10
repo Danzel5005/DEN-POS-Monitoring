@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { reportService } from '../services/syncService';
 import { formatCurrency, formatNumber, formatRelativeTime } from '../utils/formatters';
 import { exportLaporanToXlsx } from '../utils/excelExport';
+import { exportLaporanPerMenuDesktop, exportMetodeBayarDesktop, exportSalesRateDesktop } from '../services/desktopExport';
 import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend,
   ResponsiveContainer, PieChart, Pie, Cell
@@ -88,6 +89,10 @@ export default function LaporanView({ user }) {
       setExporting(false);
     }
   }, [data, appliedFilters]);
+
+  // CSV format desktop: per item, sales rate, dan rekap metode bayar.
+  const desktopTrx = useCallback(() => data?.data?.transactions || [], [data]);
+  const desktopMenu = useCallback(() => data?.data?.menu || data?.menu || [], [data]);
 
   const hasTransactions = (data?.data?.transactions || []).length > 0;
 
@@ -181,6 +186,48 @@ export default function LaporanView({ user }) {
               <span style={{ marginLeft: '8px', fontSize: '14px', fontWeight: 500 }}>
                 {exporting ? 'Menyiapkan...' : 'Download Excel'}
               </span>
+            </button>
+            <button
+              onClick={() => exportLaporanPerMenuDesktop(desktopTrx(), desktopMenu())}
+              disabled={!hasTransactions}
+              title="CSV per item dengan kolom dan urutan yang sama seperti aplikasi desktop"
+              style={{
+                display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
+                minHeight: 44, padding: '8px 16px', backgroundColor: '#ffffff', color: G,
+                border: `1px solid ${G}`, borderRadius: 8,
+                cursor: !hasTransactions ? 'not-allowed' : 'pointer',
+                opacity: !hasTransactions ? 0.6 : 1
+              }}
+            >
+              <span style={{ fontSize: '14px', fontWeight: 500 }}>CSV Per Item (Desktop)</span>
+            </button>
+            <button
+              onClick={() => exportSalesRateDesktop(desktopTrx(), desktopMenu())}
+              disabled={!hasTransactions}
+              title="CSV sales rate seperti aplikasi desktop"
+              style={{
+                display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
+                minHeight: 44, padding: '8px 16px', backgroundColor: '#ffffff', color: G,
+                border: `1px solid ${G}`, borderRadius: 8,
+                cursor: !hasTransactions ? 'not-allowed' : 'pointer',
+                opacity: !hasTransactions ? 0.6 : 1
+              }}
+            >
+              <span style={{ fontSize: '14px', fontWeight: 500 }}>CSV Sales Rate (Desktop)</span>
+            </button>
+            <button
+              onClick={() => exportMetodeBayarDesktop(desktopTrx())}
+              disabled={!hasTransactions}
+              title="Rekap metode bayar seperti aplikasi desktop"
+              style={{
+                display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
+                minHeight: 44, padding: '8px 16px', backgroundColor: '#ffffff', color: G,
+                border: `1px solid ${G}`, borderRadius: 8,
+                cursor: !hasTransactions ? 'not-allowed' : 'pointer',
+                opacity: !hasTransactions ? 0.6 : 1
+              }}
+            >
+              <span style={{ fontSize: '14px', fontWeight: 500 }}>CSV Metode Bayar (Desktop)</span>
             </button>
             <button
               onClick={async () => {

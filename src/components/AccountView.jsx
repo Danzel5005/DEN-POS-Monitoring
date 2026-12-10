@@ -30,8 +30,8 @@ export default function AccountView({ user }) {
 
       <div style={{ background: W, border: `1px solid ${BD}`, borderRadius: 12, padding: 16, maxWidth: 420 }}>
         <div style={{ marginBottom: 14 }}>
-          <div style={{ color: MT, fontSize: 11 }}>Username</div>
-          <div style={{ color: G, fontWeight: 700 }}>@{user?.username}</div>
+          <div style={{ color: MT, fontSize: 11 }}>{user?.email?.endsWith("@pos.local") ? "Username" : "Email"}</div>
+          <div style={{ color: G, fontWeight: 700 }}>{user?.email?.endsWith("@pos.local") ? `@${user?.username}` : user?.email}</div>
         </div>
         <form onSubmit={submit} style={{ display: "grid", gap: 10 }}>
           <div>

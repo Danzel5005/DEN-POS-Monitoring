@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback, useMemo } from 'react';
 import { historyService } from '../services/syncService';
 import { formatCurrency, formatDateTime, formatRelativeTime, getPaymentLabel } from '../utils/formatters';
 import { exportRiwayatToXlsx } from '../utils/excelExport';
+import { exportRiwayatDesktop } from '../services/desktopExport';
 
 // DEN POS-style color constants (matching src/constants/design.js)
 const G = "#1a5c38";       // Primary green
@@ -84,6 +85,12 @@ export default function RiwayatView({ user }) {
     }
   }, [filteredTransactions, filters.startDate, filters.endDate, search]);
 
+  // CSV format desktop (kolom & urutan identik dengan "Unduh CSV" di DEN POS).
+  const handleExportDesktopCsv = useCallback(() => {
+    if (!filteredTransactions.length) { alert('Tidak ada transaksi untuk diekspor.'); return; }
+    exportRiwayatDesktop(filteredTransactions);
+  }, [filteredTransactions]);
+
   if (loading) {
     return (
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100vh' }}>
@@ -148,6 +155,26 @@ export default function RiwayatView({ user }) {
               <span style={{ marginLeft: '8px', fontSize: '14px', fontWeight: 500 }}>
                 {exporting ? 'Menyiapkan...' : 'Download Excel'}
               </span>
+            </button>
+            <button
+              onClick={handleExportDesktopCsv}
+              disabled={filteredTransactions.length === 0}
+              title="Unduh CSV dengan kolom dan urutan yang sama seperti aplikasi desktop DEN POS"
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                minHeight: 44,
+                padding: '8px 16px',
+                backgroundColor: '#ffffff',
+                color: G,
+                border: `1px solid ${G}`,
+                borderRadius: 8,
+                cursor: filteredTransactions.length === 0 ? 'not-allowed' : 'pointer',
+                opacity: filteredTransactions.length === 0 ? 0.6 : 1
+              }}
+            >
+              <span style={{ fontSize: '14px', fontWeight: 500 }}>Download CSV (Desktop)</span>
             </button>
             <button
               onClick={() => load(false)}

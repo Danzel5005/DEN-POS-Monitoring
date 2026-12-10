@@ -4,12 +4,11 @@ import { authService } from "../services/authService";
 import PasswordInput from "./PasswordInput";
 
 // AuthScreen — Login & Daftar akun (Supabase Auth, satu project milik pemilik
-// aplikasi). User cukup mengetik USERNAME (bukan email); konversi ke email
-// internal dilakukan di authService.
+// aplikasi). Login menerima EMAIL baru maupun username akun lama.
 export default function AuthScreen({ onLogin }) {
   const navigate = useNavigate();
   const [mode, setMode] = useState("login"); // "login" | "register"
-  const [form, setForm] = useState({ username: "", password: "", name: "", confirm: "" });
+  const [form, setForm] = useState({ email: "", password: "", name: "", confirm: "" });
   const [error, setError] = useState("");
   const [info, setInfo] = useState("");
   const [loading, setLoading] = useState(false);
@@ -19,18 +18,18 @@ export default function AuthScreen({ onLogin }) {
   const submit = async (e) => {
     e.preventDefault();
     setError(""); setInfo("");
-    if (!form.username || !form.password) { setError("Username dan password wajib diisi."); return; }
+    if (!form.email || !form.password) { setError("Email dan password wajib diisi."); return; }
 
     setLoading(true);
     try {
       if (mode === "login") {
-        const res = await authService.signIn({ username: form.username, password: form.password });
+        const res = await authService.signIn({ email: form.email, password: form.password });
         if (!res.ok) { setError(res.error); return; }
         onLogin(res.user);
         navigate("/laporan", { replace: true });
       } else {
         if (form.password !== form.confirm) { setError("Konfirmasi password tidak sama."); return; }
-        const res = await authService.signUp({ username: form.username, password: form.password, name: form.name });
+        const res = await authService.signUp({ email: form.email, password: form.password, name: form.name });
         if (!res.ok) { setError(res.error); return; }
         if (res.needsEmailConfirmation) {
           setInfo("Akun dibuat. Cek email konfirmasi, lalu login.");
@@ -79,8 +78,11 @@ export default function AuthScreen({ onLogin }) {
             </div>
           )}
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Username</label>
-            <input type="text" value={form.username} onChange={set("username")} className="w-full px-4 py-3 rounded-lg" style={inputStyle} placeholder="mis. admin" autoComplete="username" />
+            <label className="block text-sm font-medium text-gray-700 mb-1">{mode === "login" ? "Email" : "Email"}</label>
+            <input type="email" value={form.email} onChange={set("email")} className="w-full px-4 py-3 rounded-lg" style={inputStyle} placeholder="nama@email.com" autoComplete="email" />
+            <p className="mt-1" style={{ color: "#888", fontSize: 11 }}>
+              {mode === "login" ? "Akun lama bisa memakai username-nya." : "Gunakan email aktif untuk konfirmasi."}
+            </p>
           </div>
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">Password</label>
