@@ -11,7 +11,8 @@ function throwIfError(error) {
 
 export async function loadKdsStores(userId) {
   const client = requireClient();
-  const membership = await client.from("store_users").select("store_id").eq("user_id", userId);
+  const membership = await client.from("store_users").select("store_id")
+    .eq("user_id", userId).eq("membership_status", "active");
   throwIfError(membership.error);
   const ids = (membership.data || []).map((row) => row.store_id).filter(Boolean);
   if (!ids.length) return [];

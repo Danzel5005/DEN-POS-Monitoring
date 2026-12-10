@@ -23,7 +23,7 @@ const VOID_REASON_LABELS = {
   other: "Lainnya"
 };
 
-export default function RiwayatView({ user }) {
+export default function RiwayatView({ user, store }) {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -34,9 +34,10 @@ export default function RiwayatView({ user }) {
   const [exporting, setExporting] = useState(false);
 
   const load = useCallback(async (showLoading = true) => {
+    if (!store?.id) { setData(null); setLoading(false); return; }
     if (showLoading) setLoading(true);
     try {
-      const result = await historyService.getRiwayat(filters);
+      const result = await historyService.getRiwayat({ ...filters, storeId: store.id });
       setData(result);
       setError(null);
       setLastUpdated(new Date());
@@ -45,7 +46,7 @@ export default function RiwayatView({ user }) {
     } finally {
       setLoading(false);
     }
-  }, [filters]);
+  }, [filters, store?.id]);
 
   useEffect(() => {
     load(true);

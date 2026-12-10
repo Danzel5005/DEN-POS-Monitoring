@@ -48,7 +48,7 @@ function formatTime(value) {
   return value ? new Date(value).toLocaleString("id-ID") : "—";
 }
 
-export default function EmployeeAttendanceView({ user }) {
+export default function EmployeeAttendanceView({ user, store }) {
   const [membership, setMembership] = useState(null);
   const [device, setDevice] = useState(null);
   const [locations, setLocations] = useState([]);
@@ -66,7 +66,7 @@ export default function EmployeeAttendanceView({ user }) {
     setLoading(true);
     setError("");
     try {
-      const member = await attendanceService.membership();
+      const member = await attendanceService.membership(store?.id);
       setMembership(member);
       if (!member) {
         setDevice(null);
@@ -98,7 +98,7 @@ export default function EmployeeAttendanceView({ user }) {
     } finally {
       setLoading(false);
     }
-  }, [user?.id]);
+  }, [user?.id, store?.id]);
 
   const refreshLocation = useCallback(async () => {
     setLocationError("");

@@ -44,7 +44,7 @@ function paymentLabel(key) {
   return labels[key] || (String(key).startsWith('custom_') ? 'Metode pembayaran' : String(key));
 }
 
-export default function LaporanView({ user }) {
+export default function LaporanView({ user, store }) {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -55,9 +55,10 @@ export default function LaporanView({ user }) {
   const [refreshing, setRefreshing] = useState(false);
 
   const load = useCallback(async (showLoading = true) => {
+    if (!store?.id) { setData(null); setLoading(false); return; }
     if (showLoading) setLoading(true);
     try {
-      const result = await reportService.getLaporan(appliedFilters);
+      const result = await reportService.getLaporan({ ...appliedFilters, storeId: store.id });
       setData(result);
       setError(null);
       setLastUpdated(new Date());
@@ -66,7 +67,7 @@ export default function LaporanView({ user }) {
     } finally {
       setLoading(false);
     }
-  }, [appliedFilters]);
+  }, [appliedFilters, store?.id]);
 
   useEffect(() => {
     load(true);

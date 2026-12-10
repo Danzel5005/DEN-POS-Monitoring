@@ -7,19 +7,25 @@ import { supabase } from "./supabaseClient";
 
 export const deviceService = {
   /**
-   * Pasangkan perangkat dengan kode pairing (mis. "9WMF3J99").
-   * Memanggil RPC `pair_device` (security definer) — satu-satunya cara web-app
-   * menulis ke tabel pairing/devices.
+   * Pasangkan perangkat dengan kode pairing (mis. "9WMF3J99") ke cabang aktif.
+   * RPC `pair_device` memvalidasi bahwa user adalah admin cabang tersebut;
+   * desktop tidak bisa dipindah ke cabang lain tanpa dicabut lebih dulu.
    */
-  async pair(code) {
+  async pair(code, storeId) {
     if (!supabase) return { ok: false, error: "Supabase belum dikonfigurasi." };
     const clean = String(code || "").replace(/\s/g, "").toUpperCase();
     if (clean.length < 4) return { ok: false, error: "Kode pairing tidak valid." };
+    if (!storeId) return { ok: false, error: "Pilih cabang tujuan terlebih dahulu." };
 
-    const { data, error } = await supabase.rpc("pair_device", { p_code: clean });
+    const { data, error } = await supabase.rpc("pair_device", { p_code: clean, p_store_id: storeId });
     if (error) {
       const m = String(error.message || "");
       if (m.includes("PAIRING_CODE_INVALID")) return { ok: false, error: "Kode salah atau sudah kedaluwarsa." };
+      if (m.includes("PAIRING_CODE_USED")) return { ok: false, error: "Kode sudah dipakai." };
+      if (m.includes("DEVICE_ALREADY_PAIRED")) return { ok: false, error: "Perangkat sudah terhubung ke cabang lain. Cabut dulu dari cabang asalnya." };
+      if (m.includes("STORE_ACCESS_DENIED")) return { ok: false, error: "Hanya admin cabang ini yang dapat memasangkan perangkat." };
+      if (m.includes("STORE_INACTIVE")) return { ok: false, error: "Cabang tidak aktif." };
+      if (m.includes("STORE_NOT_FOUND")) return { ok: false, error: "Cabang tidak ditemukan." };
       if (m.includes("AUTH_REQUIRED")) return { ok: false, error: "Anda harus login dulu." };
       return { ok: false, error: m };
     }
@@ -27,13 +33,11 @@ export const deviceService = {
     return { ok: true, storeId: row?.store_id, storeName: row?.store_name };
   },
 
-  /** Daftar perangkat yang bisa dilihat user (RLS membatasi ke store miliknya). */
-  async listDevices() {
+  /** Perangkat milik satu cabang (butuh akses ke cabang tersebut). */
+  async listDevices(storeId) {
     if (!supabase) return [];
-    const { data, error } = await supabase
-      .from("devices")
-      .select("device_id, device_name, status, last_seen_at, created_at, store_id")
-      .order("created_at", { ascending: false });
+    if (!storeId) return [];
+    const { data, error } = await supabase.rpc("list_store_devices", { p_store_id: storeId });
     if (error) {
       console.warn("[deviceService.listDevices]", error.message);
       return [];
@@ -43,7 +47,7 @@ export const deviceService = {
 
   /**
    * Cabut (revoke) perangkat lewat RPC aman — hanya kolom `status` yang
-   * berubah, dan hanya untuk device milik user (lihat migrasi 0002).
+   * berubah, dan hanya admin cabang (lihat migrasi 0012).
    */
   async revokeDevice(deviceId) {
     if (!supabase) return { ok: false, error: "Supabase belum dikonfigurasi." };
@@ -60,15 +64,43 @@ export const deviceService = {
     return { ok: true };
   },
 
-  /** Store milik user (dari keanggotaan). */
+  /**
+   * Cabang milik user beserta role web-nya (satu sumber: list_my_stores).
+   * Dipakai halaman yang butuh role per cabang; pemilih cabang memakai
+   * `branchService` agar pilihan aktif konsisten di seluruh aplikasi.
+   */
   async listStores() {
     if (!supabase) return [];
-    const { data, error } = await supabase
-      .from("stores")
-      .select("id, name, status, created_at")
-      .order("created_at", { ascending: false });
+    const { data, error } = await supabase.rpc("list_my_stores");
     if (error) {
       console.warn("[deviceService.listStores]", error.message);
+      return [];
+    }
+    return data || [];
+  },
+
+  /** Klaim cabang baru (kode cabang) bila belum punya akses. */
+  async claimStore(code) {
+    if (!supabase) return { ok: false, error: "Supabase belum dikonfigurasi." };
+    const { data, error } = await supabase.rpc("claim_store", { p_code: String(code || "").trim().toUpperCase() });
+    if (error) {
+      const m = String(error.message || "");
+      if (m.includes("STORE_NOT_FOUND")) return { ok: false, error: "Kode cabang tidak ditemukan." };
+      if (m.includes("STORE_ALREADY_CLAIMED")) return { ok: false, error: "Cabang ini sudah punya admin. Minta admin menambahkan akun Anda." };
+      return { ok: false, error: m };
+    }
+    const row = Array.isArray(data) ? data[0] : data;
+    return { ok: true, storeId: row?.store_id, storeName: row?.store_name };
+  },
+
+  /** Riwayat aksi perangkat & akses (admin cabang). */
+  async listAudit(storeId, limit = 50) {
+    if (!supabase || !storeId) return [];
+    const { data, error } = await supabase.from("device_events")
+      .select("id, device_id, action, actor_id, detail, created_at")
+      .eq("store_id", storeId).order("created_at", { ascending: false }).limit(limit);
+    if (error) {
+      console.warn("[deviceService.listAudit]", error.message);
       return [];
     }
     return data || [];
@@ -76,12 +108,17 @@ export const deviceService = {
 };
 
 export const syncDataService = {
-  /** Transaksi tersinkron (RLS membatasi ke store milik user). */
-  async listTransactions({ limit = 200 } = {}) {
-    if (!supabase) return [];
+  /**
+   * Transaksi tersinkron milik SATU cabang.
+   * Filter `store_id` wajib di frontend karena tabel bisa berisi banyak cabang
+   * untuk user multi-cabang; RLS tetap menjadi batas kerasnya.
+   */
+  async listTransactions({ storeId, limit = 200 } = {}) {
+    if (!supabase || !storeId) return [];
     const { data, error } = await supabase
       .from("synced_transactions")
       .select("trx_id, store_id, device_id, payload, occurred_at, synced_at")
+      .eq("store_id", storeId)
       .order("occurred_at", { ascending: false })
       .limit(limit);
     if (error) {
@@ -98,9 +135,9 @@ export const syncDataService = {
     }));
   },
 
-  /** Ringkasan cepat: jumlah transaksi & total nilai. */
-  async summary() {
-    const rows = await this.listTransactions({ limit: 5000 });
+  /** Ringkasan cepat: jumlah transaksi & total nilai untuk satu cabang. */
+  async summary(storeId) {
+    const rows = await this.listTransactions({ storeId, limit: 5000 });
     const total = rows.reduce((s, r) => s + (Number(r.total) || 0), 0);
     return { count: rows.length, total };
   },
@@ -108,9 +145,14 @@ export const syncDataService = {
 
 function friendlyDeviceError(msg) {
   const m = String(msg || "");
-  if (m.includes("STORE_ACCESS_DENIED")) return "Anda tidak punya akses ke perangkat ini.";
+  if (m.includes("STORE_ACCESS_DENIED")) return "Hanya admin cabang ini yang dapat melakukannya.";
   if (m.includes("DEVICE_NOT_FOUND")) return "Perangkat tidak ditemukan.";
+  if (m.includes("STORE_INACTIVE")) return "Cabang tidak aktif.";
   if (m.includes("AUTH_REQUIRED")) return "Anda harus login dulu.";
+  if (m.includes("LAST_ADMIN")) return "Cabang harus selalu punya minimal satu admin.";
+  if (m.includes("CANNOT_REVOKE_SELF")) return "Anda tidak dapat mencabut akses Anda sendiri.";
+  if (m.includes("USER_NOT_FOUND")) return "Akun pengguna tidak ditemukan.";
+  if (m.includes("INVALID_ROLE")) return "Peran tidak valid.";
   return m;
 }
 
@@ -125,9 +167,9 @@ function transactionDate(t) {
 }
 
 export const reportService = {
-  /** Semua transaksi store milik user (RLS). */
-  async _all() {
-    return syncDataService.listTransactions({ limit: 5000 });
+  /** Semua transaksi cabang aktif. */
+  async _all(storeId) {
+    return syncDataService.listTransactions({ storeId, limit: 5000 });
   },
 
   /**
@@ -138,8 +180,8 @@ export const reportService = {
    *   - startDate : "YYYY-MM-DD" (inklusif)
    *   - endDate   : "YYYY-MM-DD" (inklusif, sampai 23:59:59)
    */
-  async getLaporan({ days, startDate, endDate } = {}) {
-    const all = await this._all();
+  async getLaporan({ storeId, days, startDate, endDate } = {}) {
+    const all = await this._all(storeId);
     let rows = all;
     if (days) {
       const cutoff = Date.now() - days * 86400000;
@@ -191,8 +233,8 @@ export const historyService = {
    * RiwayatView: `{ data: [transaksi...] }` (array, bukan objek).
    */
   async getRiwayat(filters = {}) {
-    const { startDate, endDate, paymentMethod, status, search, limit = 500 } = filters;
-    let rows = await syncDataService.listTransactions({ limit: 5000 });
+    const { storeId, startDate, endDate, paymentMethod, status, search, limit = 500 } = filters;
+    let rows = await syncDataService.listTransactions({ storeId, limit: 5000 });
 
     if (startDate) rows = rows.filter((t) => (transactionDate(t) || "") >= startDate);
     if (endDate) rows = rows.filter((t) => (transactionDate(t) || "") <= `${endDate}T23:59:59`);

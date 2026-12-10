@@ -8,7 +8,9 @@ export const stockService = {
   async listStores(userId) {
     requireSupabase();
     const { data: memberships, error: memberError } = await supabase
-      .from("store_users").select("store_id, permission").eq("user_id", userId);
+      .from("store_users")
+      .select("store_id, permission, web_role, membership_status")
+      .eq("user_id", userId).eq("membership_status", "active");
     if (memberError) throw memberError;
     if (!memberships?.length) return [];
 
@@ -16,8 +18,15 @@ export const stockService = {
       .from("stores").select("id, name").in("id", memberships.map((row) => row.store_id))
       .order("name", { ascending: true });
     if (storesError) throw storesError;
-    const permissionByStore = new Map(memberships.map((row) => [row.store_id, row.permission]));
-    return (stores || []).map((store) => ({ ...store, permission: permissionByStore.get(store.id) || "viewer" }));
+    const memberByStore = new Map(memberships.map((row) => [row.store_id, row]));
+    return (stores || []).map((store) => {
+      const member = memberByStore.get(store.id);
+      return {
+        ...store,
+        permission: member?.permission || "viewer",
+        web_role: member?.web_role || "kasir",
+      };
+    });
   },
 
   async load(storeId) {

@@ -2,7 +2,7 @@ import { lazy, Suspense, useState, useEffect } from 'react';
 import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import AuthScreen from './components/AuthScreen';
 import { authService } from './services/authService';
-import { attendanceService } from './services/attendanceService';
+import { branchService } from './services/branchService';
 
 const Dashboard = lazy(() => import('./components/Dashboard'));
 const KdsView = lazy(() => import('./components/KdsView'));
@@ -10,7 +10,9 @@ function KdsRoute({ user, onLogout }) {
   const [role, setRole] = useState("loading");
   useEffect(() => {
     let alive = true;
-    attendanceService.membership().then((membership) => { if (alive) setRole(membership?.web_role || "none"); })
+    branchService.list()
+      .then((stores) => branchService.active(user?.id, stores))
+      .then((store) => { if (alive) setRole(store?.web_role || "none"); })
       .catch(() => { if (alive) setRole("none"); });
     return () => { alive = false; };
   }, [user?.id]);
@@ -43,7 +45,10 @@ function App() {
 
     // Ikuti perubahan sesi (login/logout/refresh) agar state selalu sinkron.
     const sub = authService.onAuthStateChange((u) => {
-      if (alive) setUser(u);
+      if (!alive) return;
+      // Sesi berakhir / berganti akun: buang cabang tersimpan.
+      if (!u) branchService.clear();
+      setUser(u);
     });
 
     return () => { alive = false; sub?.unsubscribe?.(); };
@@ -53,6 +58,8 @@ function App() {
 
   const handleLogout = async () => {
     await authService.signOut();
+    // Pilihan cabang milik akun ini tidak boleh terbawa ke akun berikutnya.
+    branchService.clear();
     setUser(null);
   };
 

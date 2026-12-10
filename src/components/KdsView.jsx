@@ -147,6 +147,8 @@ export default function KdsView({ user, onLogout }) {
     loadKdsStores(user.id).then((rows) => {
       if (!alive) return;
       setStores(rows);
+      // Pilihan cabang KDS mengikuti cabang aktif aplikasi (localStorage milik
+      // store sebelumnya hanya dipakai sebagai cadangan).
       const savedStoreId = localStorage.getItem(`${STORE_KEY}:${user.id}`);
       setStoreId(rows.find((store) => store.id === savedStoreId)?.id || rows[0]?.id || "");
       setLoading(false);

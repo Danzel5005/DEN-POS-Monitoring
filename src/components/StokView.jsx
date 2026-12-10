@@ -27,9 +27,9 @@ function errorText(error) {
   return message;
 }
 
-export default function StokView({ user }) {
+export default function StokView({ user, store: activeBranch }) {
   const [stores, setStores] = useState([]);
-  const [storeId, setStoreId] = useState("");
+  const [storeId, setStoreId] = useState(activeBranch?.id || "");
   const [items, setItems] = useState([]);
   const [events, setEvents] = useState([]);
   const [syncState, setSyncState] = useState(null);
@@ -45,7 +45,9 @@ export default function StokView({ user }) {
   const [success, setSuccess] = useState(null);
 
   const activeStore = stores.find((store) => store.id === storeId);
-  const canRestock = ["owner", "staff"].includes(activeStore?.permission);
+  // Izin ditentukan role web cabang aktif (sumber tunggal), bukan `permission`
+  // historis yang tersimpan di baris keanggotaan.
+  const canRestock = ["purchasing", "admin"].includes(activeStore?.web_role);
   const ingredientsEnabled = syncState?.ingredients_enabled === true;
 
   const loadStores = useCallback(async () => {
@@ -58,6 +60,11 @@ export default function StokView({ user }) {
       setError(errorText(err));
     }
   }, [user?.id]);
+
+  // Ikuti cabang aktif dari topbar: satu pilihan untuk seluruh aplikasi.
+  useEffect(() => {
+    if (activeBranch?.id) setStoreId(activeBranch.id);
+  }, [activeBranch?.id]);
 
   const loadStock = useCallback(async () => {
     if (!storeId) { setLoading(false); return; }
@@ -174,9 +181,11 @@ export default function StokView({ user }) {
           <h1>Isi Stok</h1>
           <p className="stock-subtitle">Ajukan penambahan stok ke POS untuk ditinjau sebelum diterapkan.</p>
         </div>
-        {stores.length > 1 && (
+        {activeBranch ? (
+          <span className="stock-store-select" style={{ color: GREEN, fontWeight: 700 }}>{activeBranch.name}</span>
+        ) : stores.length > 1 && (
           <label className="stock-store-select">
-            Toko
+            Cabang
             <select value={storeId} disabled={!!retryBatch} onChange={(event) => { setStoreId(event.target.value); setSuccess(null); }}>
               {stores.map((store) => <option key={store.id} value={store.id}>{store.name}</option>)}
             </select>

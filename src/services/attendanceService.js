@@ -18,16 +18,27 @@ function getAttendanceDeviceUuid() {
 export const attendanceService = {
   deviceUuid: getAttendanceDeviceUuid,
 
-  async membership() {
+  /** Semua keanggotaan user (multi cabang). */
+  async memberships() {
     if (!supabase) throw new Error("Supabase belum dikonfigurasi.");
     const { data: authData, error: authError } = await supabase.auth.getUser();
     if (authError) throw new Error(authError.message);
-    if (!authData.user) return null;
+    if (!authData.user) return [];
     const { data, error } = await supabase.from("store_users")
       .select("store_id, web_role, membership_status, permission")
       .eq("user_id", authData.user.id)
-      .eq("membership_status", "active").limit(1).maybeSingle();
-    return resultOrThrow({ data, error });
+      .eq("membership_status", "active");
+    return resultOrThrow({ data, error }) || [];
+  },
+
+  /**
+   * Keanggotaan pada cabang aktif. Tanpa `storeId`, dipakai cabang pertama —
+   * dipertahankan untuk pemanggil lama; halaman multi-cabang mengirim storeId.
+   */
+  async membership(storeId) {
+    const rows = await this.memberships();
+    if (!rows.length) return null;
+    return storeId ? rows.find((row) => row.store_id === storeId) || null : rows[0];
   },
 
   async shifts(storeId, limit = 50) {

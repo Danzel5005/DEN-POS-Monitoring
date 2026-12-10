@@ -14,19 +14,20 @@ function fmt(iso) {
 
 // SyncDataView — transaksi yang tersinkron dari perangkat POS ke cloud.
 // RLS di database menjamin user hanya melihat data store miliknya.
-export default function SyncDataView() {
+export default function SyncDataView({ store }) {
   const [rows, setRows] = useState([]);
   const [loading, setLoading] = useState(true);
   const [limit, setLimit] = useState(100);
 
   useEffect(() => {
     let alive = true;
+    if (!store?.id) { setRows([]); setLoading(false); return undefined; }
     setLoading(true);
-    syncDataService.listTransactions({ limit }).then((data) => {
+    syncDataService.listTransactions({ storeId: store.id, limit }).then((data) => {
       if (alive) { setRows(data); setLoading(false); }
     });
     return () => { alive = false; };
-  }, [limit]);
+  }, [limit, store?.id]);
 
   const total = rows.reduce((s, r) => s + (Number(r.total) || 0), 0);
 

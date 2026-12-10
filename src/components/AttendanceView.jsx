@@ -27,7 +27,7 @@ function getPosition() {
   });
 }
 
-export default function AttendanceView({ user }) {
+export default function AttendanceView({ user, store }) {
   const [membership, setMembership] = useState(null);
   const [shifts, setShifts] = useState([]);
   const [sessions, setSessions] = useState([]);
@@ -40,7 +40,7 @@ export default function AttendanceView({ user }) {
   const load = useCallback(async () => {
     setError("");
     try {
-      const member = await attendanceService.membership();
+      const member = await attendanceService.membership(store?.id);
       setMembership(member);
       if (!member) return;
       const [shiftRows, settings] = await Promise.all([
@@ -52,7 +52,7 @@ export default function AttendanceView({ user }) {
       setSessions(openShift ? await attendanceService.sessions(member.store_id, openShift.id) : []);
     } catch (err) { setError(err.message || "Gagal memuat data presensi."); }
     finally { setLoading(false); }
-  }, []);
+  }, [store?.id]);
 
   useEffect(() => { load(); }, [load]);
   useEffect(() => {

@@ -1,14 +1,14 @@
 import { useEffect, useState } from "react";
 import { attendanceService } from "../services/attendanceService";
 
-export default function AttendanceLog() {
+export default function AttendanceLog({ store }) {
   const [rows, setRows] = useState([]);
   const [role, setRole] = useState("");
   const [error, setError] = useState("");
 
   useEffect(() => {
     let alive = true;
-    attendanceService.membership()
+    attendanceService.membership(store?.id)
       .then(async (membership) => {
         if (!alive || !membership || !["manager", "admin"].includes(membership.web_role)) return;
         setRole(membership.web_role);
@@ -17,7 +17,7 @@ export default function AttendanceLog() {
       })
       .catch((err) => { if (alive) setError(err.message || "Gagal memuat log presensi."); });
     return () => { alive = false; };
-  }, []);
+  }, [store?.id]);
 
   if (!role && !error) return null;
   return <section className="attendance-print-area mb-8 border-t border-gray-300 pt-6">
