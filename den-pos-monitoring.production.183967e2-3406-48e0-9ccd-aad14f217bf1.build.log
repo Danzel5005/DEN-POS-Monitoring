@@ -1,0 +1,76 @@
+2026-12-10T09:19:29.999Z	Initializing build environment...
+2026-12-10T09:20:27.599Z	Success: Finished initializing build environment
+2026-12-10T09:20:28.228Z	Cloning repository...
+2026-12-10T09:20:29.397Z	Restoring from dependencies cache
+2026-12-10T09:20:29.399Z	Restoring from build output cache
+2026-12-10T09:20:29.402Z	Detected the following tools from environment: npm@10.9.2, nodejs@24.22.1
+2026-12-10T09:20:29.489Z	Installing project dependencies: npm clean-install --progress=false
+2026-12-10T09:20:33.517Z	npm warn deprecated recharts@2.15.4: 1.x and 2.x branches are no longer active. Bump to Recharts v3 to receive latest features and bugfixes. See https://github.com/recharts/recharts/wiki/3.0-migration-guide
+2026-12-10T09:20:38.197Z	
+2026-12-10T09:20:38.197Z	added 190 packages, and audited 191 packages in 8s
+2026-12-10T09:20:38.198Z	
+2026-12-10T09:20:38.198Z	26 packages are looking for funding
+2026-12-10T09:20:38.198Z	  run `npm fund` for details
+2026-12-10T09:20:38.224Z	
+2026-12-10T09:20:38.224Z	7 vulnerabilities (3 moderate, 4 high)
+2026-12-10T09:20:38.224Z	
+2026-12-10T09:20:38.224Z	To address issues that do not require attention, run:
+2026-12-10T09:20:38.224Z	  npm audit fix
+2026-12-10T09:20:38.224Z	
+2026-12-10T09:20:38.225Z	To address all issues possible (including breaking changes), run:
+2026-12-10T09:20:38.225Z	  npm audit fix --force
+2026-12-10T09:20:38.225Z	
+2026-12-10T09:20:38.225Z	Some issues need review, and may require choosing
+2026-12-10T09:20:38.225Z	a different dependency.
+2026-12-10T09:20:38.225Z	
+2026-12-10T09:20:38.225Z	Run `npm audit` for details.
+2026-12-10T09:20:38.490Z	Executing user build command: npm run build
+2026-12-10T09:20:38.684Z	
+2026-12-10T09:20:38.684Z	>  DENPOS-monitoring-frontend@1.0.0 build
+2026-12-10T09:20:38.684Z	> vite build
+2026-12-10T09:20:38.684Z	
+2026-12-10T09:20:38.838Z	The CJS build of Vite's Node API is deprecated. See https://vite.dev/guide/troubleshooting.html#vite-cjs-node-api-deprecated for more details.
+2026-12-10T09:20:38.874Z	vite v5.4.21 building for production...
+2026-12-10T09:20:38.938Z	transforming...
+2026-12-10T09:20:39.223Z	(node:505) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///opt/buildhome/repo/postcss.config.js is not specified and it doesn't parse as CommonJS.
+2026-12-10T09:20:39.223Z	Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+2026-12-10T09:20:39.223Z	To eliminate this warning, add "type": "module" to /opt/buildhome/repo/package.json.
+2026-12-10T09:20:39.223Z	(Use `node --trace-warnings ...` to show where the warning was created)
+2026-12-10T09:20:43.627Z	✓ 907 modules transformed.
+2026-12-10T09:20:44.005Z	rendering chunks...
+2026-12-10T09:20:44.587Z	computing gzip size...
+2026-12-10T09:20:44.630Z	dist/index.html                        0.90 kB │ gzip:   0.42 kB
+2026-12-10T09:20:44.630Z	dist/assets/KdsView-B6Sfgm-k.css       6.32 kB │ gzip:   1.82 kB
+2026-12-10T09:20:44.630Z	dist/assets/StokView-tD1Of89t.css      9.78 kB │ gzip:   2.40 kB
+2026-12-10T09:20:44.630Z	dist/assets/index-Dh2-duh8.css        16.63 kB │ gzip:   4.25 kB
+2026-12-10T09:20:44.630Z	dist/assets/StokView-C-jYkjNz.js      15.37 kB │ gzip:   5.39 kB
+2026-12-10T09:20:44.630Z	dist/assets/KdsView-CoiFtcbx.js       15.50 kB │ gzip:   5.50 kB
+2026-12-10T09:20:44.630Z	dist/assets/Dashboard-DTTSBjFl.js     55.49 kB │ gzip:  15.58 kB
+2026-12-10T09:20:44.630Z	dist/assets/index-DmSCa7WE.js        407.40 kB │ gzip: 117.11 kB
+2026-12-10T09:20:44.630Z	dist/assets/LaporanView-Doe0dyHY.js  411.19 kB │ gzip: 112.02 kB
+2026-12-10T09:20:44.636Z	dist/assets/xlsx-D_0l8YDs.js         429.03 kB │ gzip: 143.08 kB
+2026-12-10T09:20:44.636Z	✓ built in 5.73s
+2026-12-10T09:20:44.702Z	Success: Build command completed
+2026-12-10T09:20:44.928Z	Executing user deploy command: npx wrangler deploy
+2026-12-10T09:20:45.714Z	npm warn exec The following package was not found and will be installed: wrangler@4.172.1
+2026-12-10T09:20:53.685Z	npm warn deprecated node-domexception@1.0.0: Use your platform's native DOMException instead
+2026-12-10T09:20:58.595Z	
+2026-12-10T09:20:58.595Z	 ⛅️ wrangler 4.172.1
+2026-12-10T09:20:58.595Z	────────────────────
+2026-12-10T09:20:58.674Z	
+2026-12-10T09:20:58.674Z	Detected Project Settings:
+2026-12-10T09:20:58.676Z	 - Worker Name: den-pos-monitoring
+2026-12-10T09:20:58.676Z	 - Framework: Vite
+2026-12-10T09:20:58.676Z	 - Build Command: npm run build
+2026-12-10T09:20:58.676Z	 - Output Directory: dist
+2026-12-10T09:20:58.678Z	
+2026-12-10T09:20:58.678Z	? Do you want to modify these settings?
+2026-12-10T09:20:58.678Z	🤖 Using fallback value in non-interactive context: no
+2026-12-10T09:20:58.685Z	
+2026-12-10T09:20:58.685Z	Cloudflare collects anonymous telemetry about your usage of Wrangler. Learn more at https://github.com/cloudflare/workers-sdk/tree/main/packages/wrangler/telemetry.md
+2026-12-10T09:20:58.686Z	
+2026-12-10T09:20:58.742Z	✘ [ERROR] The version of Vite used in the project ("5.4.21") cannot be automatically configured. Please update the Vite version to at least "6.0.0" and try again.
+2026-12-10T09:20:58.742Z	
+2026-12-10T09:20:58.742Z	
+2026-12-10T09:20:58.758Z	🪵  Logs were written to "/opt/buildhome/.config/.wrangler/logs/wrangler-2026-12-10_09-20-58_485.log"
+2026-12-10T09:20:58.822Z	Failed: error occurred while running deploy command

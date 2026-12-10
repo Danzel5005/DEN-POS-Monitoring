@@ -1,0 +1,20 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "den-pos-monitoring",
+  "main": "worker/index.js",
+  "compatibility_date": "2026-10-01",
+  "observability": { "enabled": true },
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*"]
+  },
+  "r2_buckets": [
+    { "binding": "RELEASES", "bucket_name": "den-pos-releases" }
+  ],
+  "vars": {
+    "SUPABASE_URL": "https://uopfinlwlvichryukvng.supabase.co",
+    "SUPABASE_ANON_KEY": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVvcGZpbmx3bHZpY2hyeXVrdm5nIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTA2MTAzNzcsImV4cCI6MjEwNjE4NjM3N30.sJbqNl_uANgX9YVf2Ciat4nGW849X60N84WfAB1Bc2U"
+  }
+}

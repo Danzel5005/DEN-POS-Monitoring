@@ -8,6 +8,7 @@
 .vercel
 
 node_modules/
+.wrangler/
 PANDUAN-WEBAPP-SYNC.md
 *.md*
 !README.md

@@ -11,8 +11,14 @@ import { createClient } from "@supabase/supabase-js";
 // Catatan: anon key memang dipakai di browser — itu memang perannya. JANGAN
 // memakai service_role key di sini.
 
-const url = import.meta.env.VITE_SUPABASE_URL;
-const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
+// Nilai publik proyek ini (anon key memang dikirim ke browser dan dilindungi
+// RLS). Dipakai sebagai fallback agar build Cloudflare tetap berjalan walau
+// environment variable dashboard belum diisi.
+const FALLBACK_URL = "https://uopfinlwlvichryukvng.supabase.co";
+const FALLBACK_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVvcGZpbmx3bHZpY2hyeXVrdm5nIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTA2MTAzNzcsImV4cCI6MjEwNjE4NjM3N30.sJbqNl_uANgX9YVf2Ciat4nGW849X60N84WfAB1Bc2U";
+
+const url = import.meta.env.VITE_SUPABASE_URL || FALLBACK_URL;
+const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY || FALLBACK_ANON_KEY;
 
 export const supabaseConfigured = Boolean(url && anonKey);
 

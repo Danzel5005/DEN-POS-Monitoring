@@ -11,6 +11,7 @@ import { attendanceService } from '../services/attendanceService';
 
 const LaporanView = lazy(() => import('./LaporanView'));
 const StokView = lazy(() => import('./StokView'));
+const ReleaseView = lazy(() => import('./ReleaseView'));
 
 // Daftar tab navigasi — satu sumber untuk desktop & mobile.
 const NAV = [
@@ -42,8 +43,9 @@ export default function Dashboard({ user, onLogout }) {
   useEffect(() => {
     let alive = true;
     attendanceService.membership().then((membership) => {
-      if (alive && membership?.membership_status === 'active') setRole(membership.web_role);
-    }).catch(() => {});
+      if (!alive) return;
+      setRole(membership?.membership_status === 'active' ? membership.web_role : 'none');
+    }).catch(() => { if (alive) setRole('none'); });
     return () => { alive = false; };
   }, [user?.id]);
 
@@ -176,6 +178,12 @@ export default function Dashboard({ user, onLogout }) {
             <Route path="data-sync" element={allowed('/data-sync') ? <SyncDataView /> : <Navigate to="/presensi" replace />} />
             <Route path="perangkat" element={<DevicesView />} />
             <Route path="akun" element={<AccountView user={user} />} />
+            {/* Halaman tersembunyi: tidak ada di NAV, hanya admin. */}
+            <Route path="rilis" element={
+              role === 'admin' ? <ReleaseView />
+                : role === null ? <div className="py-12 text-center text-sm text-gray-500">Memeriksa akses…</div>
+                : <Navigate to="/presensi" replace />
+            } />
             <Route index element={<Navigate to="/presensi" replace />} />
           </Routes>
         </Suspense>
