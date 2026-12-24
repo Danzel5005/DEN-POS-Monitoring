@@ -1,6 +1,6 @@
 # DENPOS Monitoring Frontend
 
-React-based web application for monitoring point-of-sale transactions, viewed at https://kasir-masak.my.id/. Built with Supabase as the data source and deployed via Vercel.
+React-based web application for monitoring point-of-sale transactions, viewed at https://kasir-masak.my.id/. Built with Supabase as the data source and deployed to Cloudflare Workers.
 
 ## Features
 
@@ -55,7 +55,7 @@ VITE_SUPABASE_URL=https://your-supabase-project.supabase.co
 VITE_SUPABASE_ANON_KEY=your-anon-key
 ```
 
-Use only the Supabase project URL and public anon/publishable key in browser builds. Never configure a service-role key in Vercel or browser-visible variables. Add both variables to the Vercel project settings for Production, Preview, and Development. Location access requires HTTPS.
+Use only the Supabase project URL and public anon/publishable key in browser builds. Never configure a service-role key in Cloudflare or browser-visible variables. To override the built-in defaults, add both variables to the Cloudflare build settings. Location access requires HTTPS.
 
 4. Start development server
 
@@ -153,7 +153,8 @@ monitoring-frontend/
 ├── vite.config.js           # Vite configuration
 ├── tailwind.config.js       # Tailwind settings
 ├── postcss.config.js        # PostCSS setup
-├── vercel.json              # Vercel deployment config
+├── worker/                  # Cloudflare Worker (/api/*)
+├── wrangler.jsonc           # Cloudflare deployment config
 ├── EXCEL-DOWNLOAD-FEATURE.md
 └── README.md                # This file
 ```
@@ -171,15 +172,16 @@ Replace values with actual credentials from your Supabase dashboard.
 
 ## Deployment
 
-The project is configured for Vercel deployment. The `vercel.json` file contains routing and build settings.
+The project runs as a Cloudflare Worker serving `dist/`. `wrangler.jsonc` contains routing and public variables.
 
 To deploy:
 
 ```bash
-npx vercel --prod
+npm run build
+npx wrangler deploy
 ```
 
-Or connect the repository to Vercel's dashboard for automatic deployments on push.
+Or connect the repository in the Cloudflare dashboard for automatic deployments on push.
 
 ## Development Scripts
 

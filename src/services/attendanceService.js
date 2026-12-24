@@ -120,21 +120,16 @@ export const attendanceService = {
   },
 
   async submit(type, storeId, deviceUuid, position) {
-    const { data, error } = await supabase.functions.invoke("submit-attendance", {
-      body: {
-        storeId,
-        deviceId: deviceUuid,
-        type,
-        latitude: position.coords.latitude,
-        longitude: position.coords.longitude,
-        accuracy: position.coords.accuracy,
-        requestId: crypto.randomUUID(),
-      },
+    const { data, error } = await supabase.rpc("submit_attendance", {
+      p_store_id: storeId,
+      p_device_uuid: deviceUuid,
+      p_type: type,
+      p_latitude: position.coords.latitude,
+      p_longitude: position.coords.longitude,
+      p_accuracy_m: position.coords.accuracy,
+      p_request_id: crypto.randomUUID(),
     });
-    if (error) {
-      const body = await error.context?.json?.().catch(() => null);
-      throw new Error(body?.code || body?.error || error.message || "Permintaan presensi gagal.");
-    }
+    if (error) throw new Error(error.message || "Permintaan presensi gagal.");
     if (!data?.ok) throw new Error(data?.code || "Permintaan presensi gagal.");
     return data;
   },
