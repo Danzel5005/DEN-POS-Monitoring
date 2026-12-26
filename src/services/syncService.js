@@ -160,7 +160,7 @@ function friendlyDeviceError(msg) {
 // Menghasilkan BENTUK yang sama dengan backend Express lama supaya komponen
 // LaporanView / RiwayatView bisa dipakai tanpa banyak diubah.
 
-const isVoided = (t) => t?.status === "voided" || t?.voided === true;
+export const isVoided = (t) => t?.status === "voided" || t?.voided === true;
 
 function transactionDate(t) {
   return t?.createdAt || t?.occurredAt || t?.date || t?.syncedAt || null;

@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
-import { syncDataService } from "../services/syncService";
-
-const G = "#1a5c38", W = "#fff", BD = "#e0e0d8", TX = "#1a1a1a", MT = "#888";
+import { syncDataService, isVoided } from "../services/syncService";
+import { getPaymentLabel } from "../utils/formatters";
+import { PageHead } from "./ui";
 
 function rupiah(n) {
   return "Rp " + (Number(n) || 0).toLocaleString("id-ID");
@@ -29,55 +29,35 @@ export default function SyncDataView({ store }) {
     return () => { alive = false; };
   }, [limit, store?.id]);
 
-  const total = rows.reduce((s, r) => s + (Number(r.total) || 0), 0);
-
-  const card = { background: W, border: `1px solid ${BD}`, borderRadius: 12, overflow: "hidden" };
+  // Transaksi void (termasuk yang dihapus di POS) tidak dihitung sebagai nilai.
+  const active = rows.filter((r) => !isVoided(r));
+  const total = active.reduce((s, r) => s + (Number(r.total) || 0), 0);
+  const voided = rows.length - active.length;
 
   return (
     <div>
-      <h1 style={{ color: G, fontSize: 20, fontWeight: 700, marginBottom: 4 }}>Data Tersinkron</h1>
-      <p style={{ color: MT, fontSize: 13, marginBottom: 16 }}>
-        Transaksi yang dikirim otomatis dari perangkat POS Anda.
-      </p>
+      <PageHead title="Data tersinkron">
+        {loading ? "Transaksi yang dikirim otomatis dari perangkat kasir."
+          : `${rows.length} transaksi terbaru, total ${rupiah(total)}${voided ? `, ${voided} void tidak dihitung` : ""}.`}
+      </PageHead>
 
-      <div style={{ display: "flex", gap: 12, marginBottom: 16, flexWrap: "wrap" }}>
-        <div style={{ flex: 1, minWidth: 140, background: W, border: `1px solid ${BD}`, borderRadius: 12, padding: 14 }}>
-          <div style={{ color: MT, fontSize: 11 }}>Jumlah transaksi</div>
-          <div style={{ color: G, fontSize: 22, fontWeight: 800 }}>{rows.length}</div>
-        </div>
-        <div style={{ flex: 1, minWidth: 140, background: W, border: `1px solid ${BD}`, borderRadius: 12, padding: 14 }}>
-          <div style={{ color: MT, fontSize: 11 }}>Total nilai</div>
-          <div style={{ color: G, fontSize: 22, fontWeight: 800 }}>{rupiah(total)}</div>
-        </div>
-      </div>
-
-      <div style={card}>
+      <div className="panel">
         {loading ? (
-          <div style={{ padding: 20, color: MT, fontSize: 13 }}>Memuat…</div>
+          <div className="empty">Memuat transaksi tersinkron…</div>
         ) : rows.length === 0 ? (
-          <div style={{ padding: 20, color: MT, fontSize: 13 }}>
-            Belum ada data tersinkron. Hubungkan perangkat & tunggu sinkronisasi otomatis (tiap 5 menit).
-          </div>
+          <div className="empty"><strong>Belum ada data tersinkron</strong>Hubungkan perangkat di tab Perangkat, lalu tunggu sinkronisasi otomatis (tiap 5 menit).</div>
         ) : (
-          <div style={{ overflowX: "auto" }}>
-            <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 12 }}>
-              <thead>
-                <tr style={{ background: "#fafaf7", color: MT, textAlign: "left" }}>
-                  <th style={{ padding: "10px 12px" }}>Waktu</th>
-                  <th style={{ padding: "10px 12px" }}>No. Transaksi</th>
-                  <th style={{ padding: "10px 12px" }}>Pelanggan</th>
-                  <th style={{ padding: "10px 12px", textAlign: "right" }}>Total</th>
-                  <th style={{ padding: "10px 12px" }}>Metode</th>
-                </tr>
-              </thead>
+          <div className="table-wrap">
+            <table className="table">
+              <thead><tr><th>Waktu</th><th>No. transaksi</th><th>Pelanggan</th><th>Metode</th><th className="num">Total</th></tr></thead>
               <tbody>
                 {rows.map((r, i) => (
-                  <tr key={r.trxId || i} style={{ borderTop: `1px solid ${BD}`, color: TX }}>
-                    <td style={{ padding: "9px 12px" }}>{fmt(r.occurredAt || r.createdAt)}</td>
-                    <td style={{ padding: "9px 12px", fontFamily: "monospace" }}>{r.trxId || r.id || "—"}</td>
-                    <td style={{ padding: "9px 12px" }}>{r.customerName || r.customer || "—"}</td>
-                    <td style={{ padding: "9px 12px", textAlign: "right", fontWeight: 700 }}>{rupiah(r.total)}</td>
-                    <td style={{ padding: "9px 12px" }}>{r.metode || r.paymentMethod || "—"}</td>
+                  <tr key={r.trxId || i}>
+                    <td className="whitespace-nowrap">{fmt(r.occurredAt || r.createdAt)}</td>
+                    <td className="whitespace-nowrap">{r.trxId || r.id || "—"} {isVoided(r) && <span className="tag tag-void">VOID</span>}</td>
+                    <td>{r.customerNama || r.customerName || r.customer || "—"}</td>
+                    <td>{getPaymentLabel(r.metodeBayar || r.metode || r.paymentMethod, r.metodeBayarLabel)}</td>
+                    <td className={`num font-bold ${isVoided(r) ? "struck" : ""}`}>{rupiah(r.total)}</td>
                   </tr>
                 ))}
               </tbody>
@@ -86,12 +66,7 @@ export default function SyncDataView({ store }) {
         )}
       </div>
 
-      {rows.length >= limit && (
-        <button onClick={() => setLimit((n) => n + 100)}
-          style={{ marginTop: 12, padding: "8px 16px", background: W, border: `1px solid ${BD}`, borderRadius: 8, fontSize: 12, fontWeight: 700, color: G, cursor: "pointer" }}>
-          Muat 100 lagi
-        </button>
-      )}
+      {rows.length >= limit && <button type="button" className="btn" onClick={() => setLimit((n) => n + 100)}>Muat 100 lagi</button>}
     </div>
   );
 }

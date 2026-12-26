@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
+import { PageHead } from "./ui";
 
-const G = "#1a5c38", W = "#fff", BD = "#e0e0d8", MT = "#888";
 const GITHUB_REPO = "Danzel5005/DEN-POS.production";
 
 // Halaman tersembunyi (tidak ada di NAV, hanya admin): menampilkan installer
@@ -30,33 +30,21 @@ export default function ReleaseView() {
 
   return (
     <div>
-      <h1 style={{ color: G, fontSize: 20, fontWeight: 700, marginBottom: 4 }}>Rilis Installer</h1>
-      <p style={{ color: MT, fontSize: 13, marginBottom: 16 }}>
-        Installer DEN POS terbaru dari GitHub Releases. Aplikasi desktop otomatis menawarkan versi ini saat ada yang lebih baru.
-      </p>
+      <PageHead title="Rilis installer">
+        Installer DEN POS terbaru dari GitHub Releases. Aplikasi desktop menawarkannya otomatis saat ada versi lebih baru.
+      </PageHead>
 
-      <div style={{ background: W, border: `1px solid ${BD}`, borderRadius: 12, padding: 16, maxWidth: 560 }}>
-        <div style={{ fontSize: 13, fontWeight: 700, color: G, marginBottom: 10 }}>Versi terbaru</div>
-        {loading ? (
-          <div style={{ color: MT, fontSize: 13 }}>Memuat…</div>
-        ) : error ? (
-          <div role="alert" style={{ color: "#c0392b", fontSize: 13 }}>{error}</div>
-        ) : !latest ? (
-          <div style={{ color: MT, fontSize: 13 }}>Belum ada rilis publik di GitHub.</div>
-        ) : (
-          <>
-            <div style={{ display: "flex", gap: 16, flexWrap: "wrap", fontSize: 13, marginBottom: 10 }}>
-              <span><span style={{ color: MT }}>Versi </span><strong>{latest.version}</strong></span>
-              {latest.asset?.size ? <span><span style={{ color: MT }}>Ukuran </span>{mb(latest.asset.size)}</span> : null}
-              {latest.asset?.name ? <span style={{ color: MT }}>{latest.asset.name}</span> : null}
-            </div>
-            {latest.notes && <p style={{ fontSize: 13, color: "#444", marginBottom: 10 }}>{latest.notes}</p>}
-            <a href={download} target="_blank" rel="noreferrer" style={{ display: "inline-block", background: G, color: W, borderRadius: 8, padding: "9px 14px", fontSize: 13, fontWeight: 700, textDecoration: "none" }}>
-              Unduh installer
-            </a>
-            {!latest.asset && <div style={{ color: MT, fontSize: 12, marginTop: 8 }}>Aset .exe belum dilampirkan pada rilis ini.</div>}
-          </>
-        )}
+      <div className="panel panel-pad max-w-xl">
+        {loading ? <p className="muted">Memuat info rilis…</p>
+          : error ? <p role="alert" className="notice notice-error !mb-0">{error}</p>
+          : !latest ? <p className="muted">Belum ada rilis publik di GitHub.</p>
+          : <>
+            <p className="text-2xl font-extrabold">Versi {latest.version}</p>
+            <p className="muted text-sm mt-1 mb-3 break-all">{[latest.asset?.name, latest.asset?.size ? mb(latest.asset.size) : null].filter(Boolean).join(", ")}</p>
+            {latest.notes && <p className="text-sm mb-4">{latest.notes}</p>}
+            <a href={download} target="_blank" rel="noreferrer" className="btn btn-primary">Unduh installer</a>
+            {!latest.asset && <p className="hint">Aset .exe belum dilampirkan pada rilis ini.</p>}
+          </>}
       </div>
     </div>
   );

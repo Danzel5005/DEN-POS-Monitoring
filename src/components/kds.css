@@ -1,14 +1,13 @@
 .kds-shell {
   --kds-ink: #1d2925;
   --kds-muted: #68756f;
-  --kds-paper: #f3f5f1;
+  --kds-paper: var(--ground);
   --kds-line: #d7ded8;
-  --kds-green: #176643;
+  --kds-green: var(--green);
   min-height: 100vh;
   padding: 0 22px 30px;
   background: var(--kds-paper);
   color: var(--kds-ink);
-  font-family: "Trebuchet MS", "Segoe UI", sans-serif;
 }
 
 .kds-topbar {

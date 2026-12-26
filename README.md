@@ -19,7 +19,7 @@ React-based web application for monitoring point-of-sale transactions, viewed at
 - Tailwind CSS (styling framework)
 - Supabase (database and authentication)
 - React Router (navigation)
-- Recharts (data visualization)
+- Plus Jakarta Sans (self-hosted)
 - SheetJS / xlsx (Excel export)
 - react-icons (icon library)
 - date-fns (date formatting)
