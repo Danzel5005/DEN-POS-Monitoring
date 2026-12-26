@@ -1,6 +1,6 @@
 # DENPOS Monitoring Frontend
 
-React-based web application for monitoring point-of-sale transactions, viewed at https://kasir-masak.my.id/. Built with Supabase as the data source and deployed to Cloudflare Workers.
+React-based web application for monitoring point-of-sale transactions, viewed at https://den-pos-monitoring.danzeltampilang.workers.dev/ (i can't afford costum domains yet). Built with Supabase as the data source and deployed to Cloudflare Workers.
 
 ## Features
 
