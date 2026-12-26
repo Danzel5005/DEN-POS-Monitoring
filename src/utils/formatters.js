@@ -63,18 +63,13 @@ export const formatTime = (dateString) => {
 
 // Relative time (e.g., "5 minutes ago")
 export const formatRelativeTime = (date) => {
-  if (!date) return 'Never';
-  const now = new Date();
-  const then = new Date(date);
-  const diffMs = now - then;
-  const diffMins = Math.floor(diffMs / 60000);
+  if (!date) return 'belum pernah';
+  const diffMins = Math.floor((new Date() - new Date(date)) / 60000);
+  if (diffMins < 1) return 'baru saja';
+  if (diffMins < 60) return `${diffMins} menit lalu`;
   const diffHours = Math.floor(diffMins / 60);
-  const diffDays = Math.floor(diffHours / 24);
-
-  if (diffMins < 1) return 'Just now';
-  if (diffMins < 60) return `${diffMins} min ago`;
-  if (diffHours < 24) return `${diffHours} hour${diffHours > 1 ? 's' : ''} ago`;
-  return `${diffDays} day${diffDays > 1 ? 's' : ''} ago`;
+  if (diffHours < 24) return `${diffHours} jam lalu`;
+  return `${Math.floor(diffHours / 24)} hari lalu`;
 };
 
 // Get payment method label
@@ -85,7 +80,12 @@ export const getPaymentLabel = (method, transactionLabel = '') => {
     qris: 'QRIS',
     transfer: 'Transfer',
     debit: 'Debit',
-    ewallet: 'E-Wallet'
+    ewallet: 'E-Wallet',
+    'qris-bca': 'QRIS BCA',
+    'qris-bni': 'QRIS BNI',
+    'debit-bca': 'Debit BCA',
+    'debit-bni': 'Debit BNI',
+    'transfer-bca': 'Transfer BCA'
   };
   if (labels[method]) return labels[method];
 
@@ -94,7 +94,7 @@ export const getPaymentLabel = (method, transactionLabel = '') => {
   // Never expose the internal custom key in the monitoring UI.
   if (String(method || '').startsWith('custom_')) return 'Metode pembayaran';
 
-  return method || 'Unknown';
+  return method || 'Lainnya';
 };
 
 // Calculate percentage change

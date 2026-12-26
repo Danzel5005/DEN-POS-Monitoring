@@ -182,42 +182,42 @@ export default function EmployeeAttendanceView({ user, store }) {
   const activeElsewhere = activeSession && activeSession.store_id !== membership?.store_id;
   const canSubmit = device?.status === "active" && locations.length > 0 && !activeElsewhere;
 
-  return <section className="mx-auto max-w-4xl px-4 py-8">
-    <header className="mb-6 flex flex-wrap items-end justify-between gap-3">
+  return <section className="max-w-3xl">
+    <header className="page-head">
       <div>
-        <p className="text-xs font-bold uppercase tracking-wide text-orange-700">DEN POS Monitor</p>
-        <h1 className="text-2xl font-bold text-gray-900">Presensi</h1>
+        
+        <h1>Presensi</h1>
       </div>
       <div className="flex gap-2">
-        <button type="button" onClick={refreshLocation} disabled={busy} className="min-h-11 rounded border border-gray-300 bg-white px-4 text-sm font-semibold">Perbarui lokasi</button>
-        <button type="button" onClick={load} disabled={loading} className="min-h-11 rounded border border-gray-300 bg-white px-4 text-sm font-semibold">Muat ulang</button>
+        <button type="button" onClick={refreshLocation} disabled={busy} className="btn">Perbarui lokasi</button>
+        <button type="button" onClick={load} disabled={loading} className="btn">Muat ulang</button>
       </div>
     </header>
 
     {loading ? <p className="py-10 text-center text-gray-600">Memuat presensi…</p> : error ?
-      <div role="alert" className="border-l-4 border-red-500 bg-white p-5 text-sm text-red-800">
+      <div role="alert" className="notice notice-error">
         {error} Fitur kasir dan halaman web lainnya tetap dapat digunakan.
         <button type="button" onClick={load} className="ml-2 font-bold underline">Coba lagi</button>
       </div>
       : !membership ?
-        <div className="border-l-4 border-orange-500 bg-white p-5">
+        <div className="panel panel-pad">
           <h2 className="font-bold">Akun belum terhubung ke toko</h2>
           <p className="mt-1 text-sm text-gray-600">Minta admin menghubungkan akun ini ke toko DEN POS.</p>
         </div>
         : <>
-          <div className="mb-4 border-b border-gray-300 bg-white p-4">
+          <div className="panel panel-pad">
             <p className="text-sm text-gray-600">{user?.email || user?.name || user?.username}</p>
             <p className="mt-1 text-sm font-semibold text-gray-800">
               {device?.status === "active" ? "Perangkat disetujui" : device?.status === "pending" ? "Menunggu persetujuan perangkat" : "Status perangkat belum tersedia"}
             </p>
           </div>
 
-          {deviceError && <p role="alert" className="mb-4 border border-orange-300 bg-orange-50 p-4 text-sm text-orange-900">{deviceError}</p>}
-          {locationError && <p role="alert" className="mb-4 border border-red-300 bg-red-50 p-4 text-sm text-red-800">{locationError}</p>}
-          {error && <p role="alert" className="mb-4 border border-red-300 bg-red-50 p-4 text-sm text-red-800">{error}</p>}
-          {notice && <p role="status" className="mb-4 border border-green-300 bg-green-50 p-4 text-sm text-green-900">{notice}</p>}
+          {deviceError && <p role="alert" className="notice notice-warn">{deviceError}</p>}
+          {locationError && <p role="alert" className="notice notice-error">{locationError}</p>}
+          {error && <p role="alert" className="notice notice-error">{error}</p>}
+          {notice && <p role="status" className="notice">{notice}</p>}
 
-          <div className="mb-4 border-b border-gray-300 bg-white p-5">
+          <div className="panel panel-pad">
             <h2 className="mb-2 font-bold text-gray-900">Lokasi perangkat</h2>
             {position ? <>
               <p className="text-sm text-gray-700">Akurasi GPS: <b>{Math.round(position.accuracy)} m</b></p>
@@ -228,29 +228,29 @@ export default function EmployeeAttendanceView({ user, store }) {
             {!locations.length && <p className="mt-2 text-sm text-orange-800">Belum ada lokasi aktif dari admin DEN POS.</p>}
           </div>
 
-          <div className="border-b border-gray-300 bg-white p-5">
-            {activeElsewhere ? <p role="alert" className="border-l-4 border-orange-600 bg-orange-50 p-4 text-sm text-orange-900">Anda masih memiliki sesi aktif di toko lain. Selesaikan presensi di toko asal.</p>
+          <div className="panel panel-pad">
+            {activeElsewhere ? <p role="alert" className="notice notice-warn !mb-0">Anda masih memiliki sesi aktif di toko lain. Selesaikan presensi di toko asal.</p>
               : activeSession ? <div>
                 <p className="mb-3 text-sm text-green-900">Presensi masuk: <b>{formatTime(activeSession.checked_in_at)}</b></p>
-                <button onClick={() => submit("check_out")} disabled={!canSubmit || busy} className="min-h-12 w-full rounded bg-orange-700 px-5 font-bold text-white disabled:opacity-60">
+                <button onClick={() => submit("check_out")} disabled={!canSubmit || busy} className="btn btn-out btn-block">
                   {busy ? "Memvalidasi lokasi…" : "Presensi Keluar"}
                 </button>
-              </div> : <button onClick={() => submit("check_in")} disabled={!canSubmit || busy} className="min-h-12 w-full rounded bg-green-800 px-5 font-bold text-white disabled:opacity-60">
+              </div> : <button onClick={() => submit("check_in")} disabled={!canSubmit || busy} className="btn btn-primary btn-block">
                 {busy ? "Memvalidasi lokasi…" : "Presensi Masuk"}
               </button>}
             <p className="mt-3 text-xs text-gray-500">Lokasi hanya diambil saat halaman dibuka, tombol ditekan, atau admin meminta pembaruan. Browser harus mengizinkan lokasi dan memakai HTTPS.</p>
           </div>
 
-          <div className="mt-6 border-t border-gray-300 pt-4">
+          <div className="mt-6">
             <h2 className="mb-3 font-bold text-gray-900">Riwayat presensi</h2>
-            {sessions.length ? <div className="divide-y divide-gray-200 bg-white">
-              {sessions.map((session) => <div key={session.id} className="flex flex-wrap justify-between gap-2 p-3 text-sm">
+            {sessions.length ? <div className="panel">
+              {sessions.map((session) => <div key={session.id} className="row">
                 <span>Masuk {formatTime(session.checked_in_at)} · {session.user_email || user?.email}</span>
                 <span className={session.status === "checked_in" ? "font-semibold text-green-800" : "text-gray-500"}>
                   {session.status === "checked_in" ? "Sedang bekerja" : session.status === "overridden" ? "Ditutup admin" : `Keluar ${formatTime(session.checked_out_at)}`}
                 </span>
               </div>)}
-            </div> : <p className="bg-white p-4 text-sm text-gray-500">Belum ada riwayat presensi.</p>}
+            </div> : <p className="panel empty">Belum ada riwayat presensi.</p>}
           </div>
           <p className="mt-4 text-xs text-gray-500">
             Butuh presensi shift POS lama? <Link to="/presensi-shift" className="font-semibold text-green-800 underline">Buka presensi shift</Link>

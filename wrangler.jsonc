@@ -14,5 +14,14 @@
     "SUPABASE_URL": "https://uopfinlwlvichryukvng.supabase.co",
     "SUPABASE_ANON_KEY": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVvcGZpbmx3bHZpY2hyeXVrdm5nIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTA2MTAzNzcsImV4cCI6MjEwNjE4NjM3N30.sJbqNl_uANgX9YVf2Ciat4nGW849X60N84WfAB1Bc2U",
     "RELEASE_REPO": "Danzel5005/DEN-POS.production"
+  },
+  // Dipakai build branch selain master (`wrangler preview`). Preview membaca
+  // project Supabase yang sama dengan produksi; datanya tetap dijaga RLS.
+  "previews": {
+    "vars": {
+      "SUPABASE_URL": "https://uopfinlwlvichryukvng.supabase.co",
+      "SUPABASE_ANON_KEY": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVvcGZpbmx3bHZpY2hyeXVrdm5nIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTA2MTAzNzcsImV4cCI6MjEwNjE4NjM3N30.sJbqNl_uANgX9YVf2Ciat4nGW849X60N84WfAB1Bc2U",
+      "RELEASE_REPO": "Danzel5005/DEN-POS.production"
+    }
   }
 }

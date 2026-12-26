@@ -177,7 +177,6 @@ export default function StokView({ user, store: activeBranch }) {
     <div className="stock-page">
       <header className="stock-heading">
         <div>
-          <p className="stock-eyebrow">DEN POS · INVENTARIS</p>
           <h1>Isi Stok</h1>
           <p className="stock-subtitle">Ajukan penambahan stok ke POS untuk ditinjau sebelum diterapkan.</p>
         </div>
@@ -210,7 +209,7 @@ export default function StokView({ user, store: activeBranch }) {
       <section className="stock-toolbar">
         <div className="stock-freshness">
           <span className={`stock-live-dot ${posOnline ? "is-online" : ""}`} />
-          <span>{syncState ? (posOnline ? "POS tersambung" : "POS offline · data mungkin basi") : "Menunggu sinkronisasi POS"}</span>
+          <span>{syncState ? (posOnline ? "POS tersambung" : "POS offline, data mungkin basi") : "Menunggu sinkronisasi POS"}</span>
           {syncState && <small>Terakhir terlihat {formatDate(syncState.last_seen_at)}</small>}
         </div>
         <div className="stock-segment" role="tablist" aria-label="Jenis stok">

@@ -76,26 +76,26 @@ export default function AttendanceView({ user, store }) {
     } finally { setBusy(false); }
   };
 
-  return <section className="mx-auto max-w-4xl px-4 py-8">
-    <header className="mb-6 flex flex-wrap items-end justify-between gap-3">
-      <div><p className="text-xs font-bold uppercase tracking-wide text-orange-700">DEN POS Monitor</p><h1 className="text-2xl font-bold text-gray-900">Presensi</h1></div>
-      <button type="button" onClick={load} className="min-h-11 rounded border border-gray-300 bg-white px-4 text-sm font-semibold" disabled={loading}>Muat ulang</button>
+  return <section className="max-w-3xl">
+    <header className="page-head">
+      <div><h1>Presensi</h1></div>
+      <button type="button" onClick={load} className="btn" disabled={loading}>Muat ulang</button>
     </header>
     {loading ? <p className="py-10 text-center text-gray-600">Memuat presensi…</p> : !membership ?
-      <div className="border-l-4 border-orange-500 bg-white p-5"><h2 className="font-bold">Akun belum terhubung ke toko</h2><p className="mt-1 text-sm text-gray-600">Minta admin DEN POS menambahkan akun web-app Anda ke toko yang tersinkron.</p></div> : <>
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-gray-300 bg-white p-4">
+      <div className="panel panel-pad"><h2 className="font-bold">Akun belum terhubung ke toko</h2><p className="mt-1 text-sm text-gray-600">Minta admin DEN POS menambahkan akun web-app Anda ke toko yang tersinkron.</p></div> : <>
+      <div className="panel panel-pad flex flex-wrap items-center justify-between gap-3">
         <div><p className="text-sm text-gray-600">{ROLE_NAMES[membership.web_role] || membership.web_role} · {user?.name || user?.username}</p>
           {activeShift ? <p className="mt-1 font-semibold text-green-800">Shift {activeShift.shift_num || "aktif"} · {activeShift.operator_label || "DEN POS"}</p> : <p className="mt-1 font-semibold text-red-700">Belum ada shift aktif dari DEN POS</p>}</div>
         <p className="text-xs text-gray-600">Batas lokasi presensi ditetapkan oleh admin di software DEN POS.</p>
       </div>
-      {error && <div role="alert" className="mb-4 border border-red-300 bg-red-50 p-4 text-sm text-red-800">{error}</div>}
-      {notice && <div role="status" className="mb-4 border border-green-300 bg-green-50 p-4 text-sm text-green-900">{notice}</div>}
-      {activeShift ? <div className="border-b border-gray-300 bg-white p-5">
+      {error && <div role="alert" className="notice notice-error">{error}</div>}
+      {notice && <div role="status" className="notice">{notice}</div>}
+      {activeShift ? <div className="panel panel-pad">
         <p className="mb-4 text-sm text-gray-700">Jarak maksimum dari perangkat kasir: <b>{activeShift.radius_m || radius} m</b>.</p>
-        {!ownSession ? <button onClick={() => submitAttendance("checkIn")} disabled={busy} className="min-h-12 w-full rounded bg-green-800 px-5 font-bold text-white disabled:opacity-60">{busy ? "Mencari lokasi…" : "Presensi Masuk"}</button> : ownSession.status === "checked_in" ? <button onClick={() => submitAttendance("checkOut")} disabled={busy} className="min-h-12 w-full rounded bg-orange-700 px-5 font-bold text-white disabled:opacity-60">{busy ? "Mencari lokasi…" : "Presensi Keluar"}</button> : <p className="border-l-4 border-green-700 bg-green-50 p-4 font-semibold">Presensi shift ini selesai{ownSession.status === "overridden" ? " (ditutup oleh admin DEN POS)" : ""}.</p>}
+        {!ownSession ? <button onClick={() => submitAttendance("checkIn")} disabled={busy} className="btn btn-primary btn-block">{busy ? "Mencari lokasi…" : "Presensi Masuk"}</button> : ownSession.status === "checked_in" ? <button onClick={() => submitAttendance("checkOut")} disabled={busy} className="btn btn-out btn-block">{busy ? "Mencari lokasi…" : "Presensi Keluar"}</button> : <p className="notice !mb-0 font-semibold">Presensi shift ini selesai{ownSession.status === "overridden" ? " (ditutup oleh admin DEN POS)" : ""}.</p>}
         <p className="mt-3 text-xs text-gray-500">Saat tombol presensi ditekan, browser akan meminta izin lokasi pada perangkat ini. Lokasi hanya digunakan untuk memvalidasi presensi.</p>
-      </div> : <div className="bg-white p-5 text-sm text-gray-600">Presensi tersedia setelah perangkat DEN POS tersinkron membuka shift.</div>}
-      <div className="mt-6 border-t border-gray-300 pt-4"><h2 className="mb-3 font-bold text-gray-900">Riwayat shift</h2>{shifts.length ? <div className="divide-y divide-gray-200 bg-white">{shifts.slice(0, 10).map((shift) => <div key={shift.id} className="flex justify-between gap-3 p-3 text-sm"><span>Shift {shift.shift_num || "-"} · {shift.operator_label || "DEN POS"}</span><span className={shift.status === "open" ? "font-semibold text-green-800" : "text-gray-500"}>{shift.status === "open" ? "Aktif" : "Ditutup"}</span></div>)}</div> : <p className="text-sm text-gray-500">Belum ada shift tersinkron.</p>}</div>
+      </div> : <div className="panel empty">Presensi tersedia setelah perangkat DEN POS tersinkron membuka shift.</div>}
+      <div className="mt-6"><h2 className="mb-3 font-bold text-gray-900">Riwayat shift</h2>{shifts.length ? <div className="panel">{shifts.slice(0, 10).map((shift) => <div key={shift.id} className="row"><span>Shift {shift.shift_num || "-"} · {shift.operator_label || "DEN POS"}</span><span className={shift.status === "open" ? "font-semibold text-green-800" : "text-gray-500"}>{shift.status === "open" ? "Aktif" : "Ditutup"}</span></div>)}</div> : <p className="text-sm text-gray-500">Belum ada shift tersinkron.</p>}</div>
     </>}
   </section>;
 }

@@ -1,12 +1,11 @@
 import { useState, useEffect, useCallback } from "react";
 import { deviceService } from "../services/syncService";
+import { PageHead } from "./ui";
 
-const G = "#1a5c38", OR = "#e87c2a", W = "#fff", BD = "#e0e0d8", TX = "#1a1a1a", MT = "#888";
-
-const STATUS_STYLE = {
-  active: { bg: "#e8f5ee", color: G, label: "Aktif" },
-  pending: { bg: "#fff0e8", color: "#c05a00", label: "Menunggu" },
-  revoked: { bg: "#ffebee", color: "#d32f2f", label: "Dicabut" },
+const STATUS = {
+  active: { tone: "tag-ok", label: "Aktif" },
+  pending: { tone: "tag-warn", label: "Menunggu" },
+  revoked: { tone: "tag-void", label: "Dicabut" },
 };
 
 const ACTION_LABEL = {
@@ -19,8 +18,8 @@ const ACTION_LABEL = {
 };
 
 function Pill({ status }) {
-  const s = STATUS_STYLE[status] || { bg: "#eee", color: MT, label: status || "-" };
-  return <span style={{ background: s.bg, color: s.color, padding: "3px 10px", borderRadius: 999, fontSize: 11, fontWeight: 700 }}>{s.label}</span>;
+  const s = STATUS[status] || { tone: "", label: status || "-" };
+  return <span className={`tag ${s.tone}`}>{s.label}</span>;
 }
 
 function fmt(iso) {
@@ -96,135 +95,85 @@ export default function DevicesView({ store, role, onClaimed }) {
     }
   };
 
-  const card = { background: W, border: `1px solid ${BD}`, borderRadius: 12, padding: 16, marginBottom: 16 };
+  const message = msg && <div role="status" className={`notice mt-3 !mb-0 ${msg.type === "ok" ? "" : "notice-error"}`}>{msg.text}</div>;
 
   if (!storeId) {
     return (
-      <div style={card}>
-        <h1 style={{ color: G, fontSize: 20, fontWeight: 700, marginBottom: 4 }}>Belum Ada Cabang</h1>
-        <p style={{ color: MT, fontSize: 13, marginBottom: 12 }}>
-          Akun ini belum punya akses ke cabang mana pun. Bila Anda pemilik cabang, masukkan kode cabang dari pemasangan awal aplikasi. Bila bukan, minta admin cabang menambahkan akun Anda.
-        </p>
-        <form onSubmit={claim} style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-          <input
-            value={claimCode}
-            onChange={(e) => setClaimCode(e.target.value.toUpperCase())}
-            placeholder="Kode cabang (mis. WARUNG-A)"
-            maxLength={40}
-            style={{ flex: 1, minWidth: 200, padding: "10px 12px", border: `1px solid ${BD}`, borderRadius: 8, fontSize: 16, letterSpacing: 1, fontFamily: "monospace", outline: "none" }}
-            disabled={claimBusy}
-          />
-          <button type="submit" disabled={claimBusy || claimCode.trim().length < 3}
-            style={{ padding: "10px 18px", background: claimBusy ? "#aaa" : G, color: W, border: "none", borderRadius: 8, fontWeight: 700, cursor: claimBusy ? "not-allowed" : "pointer", fontSize: 13 }}>
-            {claimBusy ? "Mengklaim…" : "Klaim Cabang"}
-          </button>
-        </form>
-        <p style={{ color: MT, fontSize: 11, margin: "8px 0 0" }}>
-          Klaim hanya berhasil untuk cabang yang belum punya admin — mencegah pengambilalihan cabang yang sudah berisi data.
-        </p>
-        {msg && (
-          <div style={{ marginTop: 10, padding: "8px 12px", borderRadius: 8, fontSize: 12, background: msg.type === "ok" ? "#e8f5ee" : "#ffebee", color: msg.type === "ok" ? G : "#d32f2f" }}>
-            {msg.text}
-          </div>
-        )}
+      <div>
+        <PageHead title="Belum ada cabang">
+          Akun ini belum punya akses ke cabang mana pun. Jika Anda pemilik cabang, masukkan kode cabang dari pemasangan awal aplikasi. Jika bukan, minta admin cabang menambahkan akun Anda.
+        </PageHead>
+        <div className="panel panel-pad">
+          <form onSubmit={claim} className="flex flex-wrap items-end gap-2">
+            <label className="field grow basis-[220px]">Kode cabang
+              <input className="input" value={claimCode} onChange={(e) => setClaimCode(e.target.value.toUpperCase())} placeholder="Contoh: WARUNG-A" maxLength={40} disabled={claimBusy} />
+            </label>
+            <button type="submit" className="btn btn-primary" disabled={claimBusy || claimCode.trim().length < 3}>{claimBusy ? "Mengklaim…" : "Klaim cabang"}</button>
+          </form>
+          <p className="hint">Klaim hanya berhasil untuk cabang yang belum punya admin, supaya cabang berisi data tidak bisa diambil alih.</p>
+          {message}
+        </div>
       </div>
     );
   }
 
   return (
     <div>
-      <h1 style={{ color: G, fontSize: 20, fontWeight: 700, marginBottom: 4 }}>Perangkat Cabang</h1>
-      <p style={{ color: MT, fontSize: 13, marginBottom: 16 }}>
-        Cabang <strong style={{ color: TX }}>{store.name}</strong>
-        {store.public_id ? <> · kode <span style={{ fontFamily: "monospace" }}>{store.public_id}</span></> : null}
-        {" "}· peran Anda <strong style={{ color: TX }}>{role || "—"}</strong>
-      </p>
+      <PageHead title="Perangkat">
+        Cabang {store.name}{store.public_id ? `, kode ${store.public_id}` : ""}. Peran Anda: {role || "—"}.
+      </PageHead>
 
-      {/* Form pairing — admin cabang saja */}
       {isAdmin ? (
-        <div style={card}>
-          <form onSubmit={doPair} style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-            <input
-              value={code}
-              onChange={(e) => setCode(e.target.value.toUpperCase())}
-              placeholder="Kode pairing (mis. 9WMF3J99)"
-              maxLength={12}
-              style={{ flex: 1, minWidth: 200, padding: "10px 12px", border: `1px solid ${BD}`, borderRadius: 8, fontSize: 16, letterSpacing: 2, fontFamily: "monospace", outline: "none" }}
-              disabled={busy}
-            />
-            <button type="submit" disabled={busy || code.trim().length < 4}
-              style={{ padding: "10px 18px", background: busy ? "#aaa" : G, color: W, border: "none", borderRadius: 8, fontWeight: 700, cursor: busy ? "not-allowed" : "pointer", fontSize: 13 }}>
-              {busy ? "Menghubungkan…" : `Hubungkan ke ${store.name}`}
-            </button>
+        <div className="panel panel-pad">
+          <form onSubmit={doPair} className="flex flex-wrap items-end gap-2">
+            <label className="field grow basis-[220px]">Kode pairing
+              <input className="input tracking-widest" value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} placeholder="Contoh: 9WMF3J99" maxLength={12} disabled={busy} />
+            </label>
+            <button type="submit" className="btn btn-primary" disabled={busy || code.trim().length < 4}>{busy ? "Menghubungkan…" : "Hubungkan perangkat"}</button>
           </form>
-          <p style={{ color: MT, fontSize: 11, margin: "8px 0 0" }}>
-            Kode diambil dari DEN POS → Pengaturan → Sync Cloud. Kode berlaku 10 menit dan hanya bisa dipakai sekali.
-          </p>
-          {msg && (
-            <div style={{ marginTop: 10, padding: "8px 12px", borderRadius: 8, fontSize: 12, background: msg.type === "ok" ? "#e8f5ee" : "#ffebee", color: msg.type === "ok" ? G : "#d32f2f" }}>
-              {msg.text}
-            </div>
-          )}
+          <p className="hint">Ambil kode di DEN POS: Pengaturan, lalu Sync Cloud. Berlaku 10 menit, sekali pakai.</p>
+          {message}
         </div>
       ) : (
-        <div style={{ ...card, background: "#fff8f0", borderColor: OR }}>
-          <p style={{ color: "#c05a00", fontSize: 13, margin: 0 }}>
-            Hanya admin cabang {store.name} yang dapat memasangkan atau mencabut perangkat.
-          </p>
-          {msg && <div style={{ marginTop: 10, fontSize: 12, color: msg.type === "ok" ? G : "#d32f2f" }}>{msg.text}</div>}
+        <div className="notice notice-warn">
+          Hanya admin cabang {store.name} yang dapat memasangkan atau mencabut perangkat.
+          {message}
         </div>
       )}
 
-      {/* Daftar perangkat cabang aktif */}
-      <div style={{ ...card, padding: 0, overflow: "hidden" }}>
-        <div style={{ padding: "12px 16px", borderBottom: `1px solid ${BD}`, fontWeight: 700, color: G, fontSize: 14 }}>
-          Perangkat di Cabang Ini ({devices.length})
-        </div>
-        {loading ? (
-          <div style={{ padding: 20, color: MT, fontSize: 13 }}>Memuat…</div>
-        ) : devices.length === 0 ? (
-          <div style={{ padding: 20, color: MT, fontSize: 13 }}>
-            {isAdmin ? "Belum ada perangkat. Hubungkan lewat kode di atas." : "Belum ada perangkat di cabang ini."}
-          </div>
-        ) : (
-          devices.map((d) => (
-            <div key={d.device_id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, padding: "12px 16px", borderTop: `1px solid ${BD}` }}>
-              <div style={{ minWidth: 0 }}>
-                <div style={{ fontWeight: 600, color: TX, fontSize: 13 }}>{d.device_name || "Perangkat POS"}</div>
-                <div style={{ color: MT, fontSize: 11, fontFamily: "monospace", overflow: "hidden", textOverflow: "ellipsis" }}>{d.device_id}</div>
-                <div style={{ color: MT, fontSize: 11 }}>Terakhir online: {fmt(d.last_seen_at)}</div>
+      <section className="panel">
+        <h2 className="panel-title">Perangkat di cabang ini ({devices.length})</h2>
+        {loading ? <div className="empty">Memuat perangkat…</div>
+          : devices.length === 0 ? <div className="empty">{isAdmin ? "Belum ada perangkat. Hubungkan lewat kode di atas." : "Belum ada perangkat di cabang ini."}</div>
+          : devices.map((d) => (
+            <div key={d.device_id} className="row">
+              <div className="min-w-0">
+                <strong>{d.device_name || "Perangkat POS"}</strong> <Pill status={d.status} />
+                <div className="muted text-xs">Terakhir online {fmt(d.last_seen_at)}</div>
+                <div className="muted text-xs break-all">{d.device_id}</div>
               </div>
-              <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                <Pill status={d.status} />
-                {isAdmin && (
-                  <button onClick={() => toggle(d)}
-                    style={{ padding: "6px 12px", background: W, border: `1px solid ${d.status === "revoked" ? G : "#d32f2f"}`, color: d.status === "revoked" ? G : "#d32f2f", borderRadius: 8, fontSize: 11, fontWeight: 700, cursor: "pointer" }}>
-                    {d.status === "revoked" ? "Aktifkan" : "Cabut"}
-                  </button>
-                )}
-              </div>
-            </div>
-          ))
-        )}
-      </div>
-
-      {isAdmin && audit.length > 0 && (
-        <div style={{ ...card, padding: 0, overflow: "hidden" }}>
-          <div style={{ padding: "12px 16px", borderBottom: `1px solid ${BD}`, fontWeight: 700, color: G, fontSize: 14 }}>Riwayat Akses</div>
-          {audit.map((e) => (
-            <div key={e.id} style={{ display: "flex", justifyContent: "space-between", gap: 12, padding: "9px 16px", borderTop: `1px solid ${BD}`, fontSize: 12 }}>
-              <span style={{ color: TX }}>{ACTION_LABEL[e.action] || e.action}
-                {e.device_id ? <span style={{ color: MT, fontFamily: "monospace" }}> · {e.device_id}</span> : null}
-              </span>
-              <span style={{ color: MT, whiteSpace: "nowrap" }}>{fmt(e.created_at)}</span>
+              {isAdmin && (
+                <button type="button" onClick={() => toggle(d)} className={`btn ${d.status === "revoked" ? "" : "btn-danger"}`}>
+                  {d.status === "revoked" ? "Aktifkan" : "Cabut akses"}
+                </button>
+              )}
             </div>
           ))}
-        </div>
+      </section>
+
+      {isAdmin && audit.length > 0 && (
+        <section className="panel">
+          <h2 className="panel-title">Riwayat akses</h2>
+          {audit.map((e) => (
+            <div key={e.id} className="row">
+              <span className="break-all">{ACTION_LABEL[e.action] || e.action}{e.device_id ? <span className="muted text-xs"> {e.device_id}</span> : null}</span>
+              <span className="muted text-xs">{fmt(e.created_at)}</span>
+            </div>
+          ))}
+        </section>
       )}
 
-      <p style={{ color: MT, fontSize: 11 }}>
-        Perangkat yang dicabut berhenti mengirim data; aplikasi POS menandai perangkat "belum terpasang" otomatis. Satu perangkat hanya terikat satu cabang.
-      </p>
+      <p className="hint">Perangkat yang dicabut berhenti mengirim data dan ditandai belum terpasang di aplikasi kasir. Satu perangkat hanya terikat satu cabang.</p>
     </div>
   );
 }

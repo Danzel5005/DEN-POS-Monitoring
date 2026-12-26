@@ -46,79 +46,53 @@ export default function AuthScreen({ onLogin }) {
     }
   };
 
-  const inputStyle = { border: "1.5px solid #e0e0d8", fontSize: 13, outline: "none" };
+  const switchMode = (next) => { setMode(next); setError(""); setInfo(""); };
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-4" style={{ background: "linear-gradient(135deg, #1a5c38 0%, #0f3d24 100%)", fontFamily: "'Segoe UI', sans-serif" }}>
-      <div className="w-full max-w-md p-8" style={{ background: "#ffffff", borderRadius: 18, boxShadow: "0 24px 80px rgba(0,0,0,0.4)" }}>
-        <div className="text-center mb-6">
-          <div className="w-16 h-16 rounded-xl mx-auto mb-4 flex items-center justify-center" style={{ backgroundColor: "#1a5c38" }}>
-            <svg className="w-10 h-10 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
-            </svg>
-          </div>
-          <h1 className="text-2xl font-bold" style={{ color: "#1a5c38" }}>DEN POS Monitor</h1>
-          <p className="mt-1" style={{ color: "#888", fontSize: 12 }}>
-            {mode === "login" ? "Masuk ke akun Anda" : "Buat akun baru"}
-          </p>
-        </div>
+    <div className="auth">
+      <div className="auth-card">
+        <img src="/icons/android-chrome-192x192.png" alt="DEN POS" width="96" height="96" className="mx-auto" />
+        <h1 className="text-xl font-extrabold text-center mb-5">{mode === "login" ? "Masuk ke monitoring" : "Buat akun baru"}</h1>
 
         {!authService.configured && (
-          <div className="px-4 py-3 rounded-lg text-xs mb-4" style={{ background: "#fff0e8", border: "1px solid #e0e0d8", color: "#c05a00" }}>
-            Supabase belum dikonfigurasi. Isi <code>VITE_SUPABASE_URL</code> dan
-            <code> VITE_SUPABASE_ANON_KEY</code> di file <code>.env</code>.
+          <div className="notice notice-warn">
+            Supabase belum dikonfigurasi. Isi <code>VITE_SUPABASE_URL</code> dan <code>VITE_SUPABASE_ANON_KEY</code> di file <code>.env</code>.
           </div>
         )}
 
-        <form onSubmit={submit} className="space-y-4">
+        <form onSubmit={submit} className="grid gap-4">
           {mode === "register" && (
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Nama</label>
-              <input type="text" value={form.name} onChange={set("name")} className="w-full px-4 py-3 rounded-lg" style={inputStyle} placeholder="Nama Anda (opsional)" />
-            </div>
+            <label className="field">Nama
+              <input type="text" value={form.name} onChange={set("name")} className="input" placeholder="Nama Anda (opsional)" autoComplete="name" />
+            </label>
           )}
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">{mode === "login" ? "Email" : "Email"}</label>
-            <input type="email" value={form.email} onChange={set("email")} className="w-full px-4 py-3 rounded-lg" style={inputStyle} placeholder="nama@email.com" autoComplete="email" />
-            <p className="mt-1" style={{ color: "#888", fontSize: 11 }}>
-              {mode === "login" ? "Akun lama bisa memakai username-nya." : "Gunakan email aktif untuk konfirmasi."}
-            </p>
-          </div>
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Password</label>
-            <PasswordInput value={form.password} onChange={set("password")} className="auth-input w-full rounded-lg px-4 py-3" style={inputStyle} placeholder="Minimal 6 karakter" autoComplete={mode === "login" ? "current-password" : "new-password"} />
-          </div>
+          <label className="field">Email
+            <input type={mode === "login" ? "text" : "email"} inputMode="email" value={form.email} onChange={set("email")} className="input" placeholder="nama@email.com" autoComplete="username" />
+            <span className="hint !mt-0">{mode === "login" ? "Akun lama bisa memakai username-nya." : "Gunakan email aktif untuk konfirmasi."}</span>
+          </label>
+          <label className="field">Password
+            <PasswordInput value={form.password} onChange={set("password")} className="input" placeholder="Minimal 6 karakter" autoComplete={mode === "login" ? "current-password" : "new-password"} />
+          </label>
           {mode === "register" && (
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Ulangi Password</label>
-              <PasswordInput value={form.confirm} onChange={set("confirm")} className="auth-input w-full rounded-lg px-4 py-3" style={inputStyle} placeholder="Ulangi password" autoComplete="new-password" />
-            </div>
+            <label className="field">Ulangi password
+              <PasswordInput value={form.confirm} onChange={set("confirm")} className="input" placeholder="Ulangi password" autoComplete="new-password" />
+            </label>
           )}
 
-          {error && (
-            <div className="px-4 py-3 rounded-lg text-sm" style={{ backgroundColor: "#ffebee", color: "#d32f2f" }}>{error}</div>
-          )}
-          {info && (
-            <div className="px-4 py-3 rounded-lg text-sm" style={{ backgroundColor: "#e8f5ee", color: "#1a5c38" }}>{info}</div>
-          )}
+          {error && <div role="alert" className="notice notice-error !mb-0">{error}</div>}
+          {info && <div role="status" className="notice !mb-0">{info}</div>}
 
-          <button type="submit" disabled={loading} className="w-full text-white py-3 px-6 rounded-lg font-semibold transition-all disabled:opacity-50"
-            style={{ backgroundColor: loading ? "#aaa" : "#1a5c38", fontSize: 13, fontWeight: 700 }}>
+          <button type="submit" disabled={loading} className="btn btn-primary">
             {loading ? "Memproses…" : mode === "login" ? "Masuk" : "Daftar"}
           </button>
         </form>
 
-        <div className="mt-5 text-center text-sm" style={{ color: "#888" }}>
-          {mode === "login" ? (
-            <>Belum punya akun?{" "}
-              <button onClick={() => { setMode("register"); setError(""); setInfo(""); }} style={{ color: "#1a5c38", fontWeight: 700 }}>Daftar</button>
-            </>
-          ) : (
-            <>Sudah punya akun?{" "}
-              <button onClick={() => { setMode("login"); setError(""); setInfo(""); }} style={{ color: "#1a5c38", fontWeight: 700 }}>Masuk</button>
-            </>
-          )}
-        </div>
+        <p className="muted text-sm text-center mt-5">
+          {mode === "login" ? "Belum punya akun? " : "Sudah punya akun? "}
+          <button type="button" className="link-btn" onClick={() => switchMode(mode === "login" ? "register" : "login")}>
+            {mode === "login" ? "Daftar" : "Masuk"}
+          </button>
+        </p>
       </div>
     </div>
   );
