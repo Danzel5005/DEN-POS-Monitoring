@@ -32,7 +32,7 @@ export const stockService = {
   async load(storeId) {
     requireSupabase();
     const [items, syncState, events] = await Promise.all([
-      supabase.from("stock_items").select("item_type, item_id, name, unit, current_stock, min_stock, pos_updated_at")
+      supabase.from("stock_items").select("item_type, item_id, name, unit, current_stock, min_stock, pos_updated_at, used_in")
         .eq("store_id", storeId).order("name", { ascending: true }),
       supabase.from("stock_sync_state").select("ingredients_enabled, last_seen_at").eq("store_id", storeId).maybeSingle(),
       supabase.from("restock_events").select("id, batch_id, item_type, item_id, item_name, qty, unit, note, status, reject_reason, stock_after, requester_name, requester_email, created_at, applied_at")

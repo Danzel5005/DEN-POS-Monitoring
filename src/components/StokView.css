@@ -36,6 +36,7 @@
 .stock-table td { border-bottom: 1px solid #e5eae5; color: #354239; font-size: 12px; padding: 12px; }
 .stock-table td strong, .stock-table td small { display: block; }
 .stock-table td strong { color: #203027; font-size: 13px; }
+.stock-name-button { background: none; border: 0; color: #1a5c38; cursor: pointer; font: inherit; font-size: 13px; font-weight: 700; margin: -6px 0; min-height: 32px; padding: 6px 0; text-align: left; text-decoration: underline; text-underline-offset: 3px; }
 .stock-table td small { color: #8a948c; font-size: 12px; margin-top: 3px; }
 .stock-badge { border-radius: 3px; display: inline-block; font-size: 12px; font-weight: 750; padding: 5px 8px; white-space: nowrap; }
 .stock-badge-low { background: #fff2dc; color: #9a5b00; }
@@ -70,6 +71,9 @@
 .stock-modal-header h2 { color: #1a5c38; font-size: 19px; margin: 0; }
 .stock-quiet-button { background: transparent; border: 0; color: #627067; cursor: pointer; font: inherit; font-size: 24px; line-height: 1; min-height: 36px; min-width: 36px; }
 .stock-modal-hint { color: #68746b; font-size: 12px; margin: 0; padding: 12px 19px; }
+.stock-usage-modal { max-width: 420px; }
+.stock-usage-list { color: #27342b; font-size: 13px; list-style: none; margin: 0; overflow-y: auto; padding: 0 19px 16px; }
+.stock-usage-list li { border-top: 1px solid #e3e9e3; overflow-wrap: anywhere; padding: 9px 0; }
 .stock-modal-error { margin: 0 19px 10px; }
 .stock-modal-search { margin: 0 19px 10px; }
 .stock-modal-search input { width: 100%; }

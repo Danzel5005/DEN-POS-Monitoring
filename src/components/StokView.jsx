@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { stockService } from "../services/stockService";
+import IngredientMenus, { visibleEvents } from "./IngredientMenus";
 import { printRestockSummary } from "../utils/restockPdf";
 import "./StokView.css";
 
@@ -31,11 +32,12 @@ export default function StokView({ user, store: activeBranch }) {
   const [stores, setStores] = useState([]);
   const [storeId, setStoreId] = useState(activeBranch?.id || "");
   const [items, setItems] = useState([]);
-  const [events, setEvents] = useState([]);
+  const [allEvents, setEvents] = useState([]);
   const [syncState, setSyncState] = useState(null);
   const [type, setType] = useState("menu");
   const [search, setSearch] = useState("");
   const [modalOpen, setModalOpen] = useState(false);
+  const [usageOf, setUsageOf] = useState(null); // item_id bahan yang daftar menunya dibuka
   const [quantities, setQuantities] = useState({});
   const [note, setNote] = useState("");
   const [loading, setLoading] = useState(true);
@@ -49,6 +51,8 @@ export default function StokView({ user, store: activeBranch }) {
   // historis yang tersimpan di baris keanggotaan.
   const canRestock = ["purchasing", "admin"].includes(activeStore?.web_role);
   const ingredientsEnabled = syncState?.ingredients_enabled === true;
+  const events = visibleEvents(allEvents, ingredientsEnabled);
+  const usageItem = ingredientsEnabled && items.find((item) => item.item_type === "ingredient" && item.item_id === usageOf);
 
   const loadStores = useCallback(async () => {
     if (!user?.id) return;
@@ -75,7 +79,15 @@ export default function StokView({ user, store: activeBranch }) {
       setItems(result.items);
       setEvents(result.events);
       setSyncState(result.syncState);
-      if (type === "ingredient" && !result.syncState?.ingredients_enabled) setType("menu");
+      if (type === "ingredient" && !result.syncState?.ingredients_enabled) {
+        // Fitur dimatikan di POS: tutup juga form bahan yang sedang terbuka.
+        setType("menu");
+        setModalOpen(false);
+        setUsageOf(null);
+        setQuantities({});
+        setRetryBatch(null);
+        setSuccess(null);
+      }
     } catch (err) {
       setError(errorText(err));
     } finally {
@@ -251,7 +263,9 @@ export default function StokView({ user, store: activeBranch }) {
                 const noLimit = item.current_stock === null;
                 const low = !noLimit && Number(item.current_stock) <= Number(item.min_stock || 0);
                 return <tr key={`${item.item_type}:${item.item_id}`}>
-                  <td><strong>{item.name}</strong><small>ID {item.item_id}</small></td>
+                  <td>{item.item_type === "ingredient"
+                    ? <button type="button" className="stock-name-button" title="Lihat menu yang memakai bahan ini" onClick={() => setUsageOf(item.item_id)}>{item.name}</button>
+                    : <strong>{item.name}</strong>}<small>ID {item.item_id}</small></td>
                   <td>{noLimit ? "Tidak dibatasi" : `${item.current_stock} ${item.unit || ""}`}</td>
                   <td>{item.min_stock} {item.unit || ""}</td>
                   <td><span className={`stock-badge ${noLimit ? "stock-badge-neutral" : low ? "stock-badge-low" : "stock-badge-good"}`}>{noLimit ? "Tanpa batas" : low ? "Menipis" : "Tersedia"}</span></td>
@@ -283,6 +297,8 @@ export default function StokView({ user, store: activeBranch }) {
           </div>
         )}
       </section>
+
+      {usageItem && <IngredientMenus ingredient={usageItem} items={items} onClose={() => setUsageOf(null)} />}
 
       {modalOpen && (
         <div className="stock-modal-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget && !busy) setModalOpen(false); }}>
